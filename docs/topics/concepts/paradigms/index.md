@@ -22,6 +22,8 @@
     6. [Guarantees](#6-guarantees)
     7. [Gradual integration](#7-gradual-integration)
 - [Appendix A. Does Java have gradual and optional typing?](#appendix-a-does-java-have-gradual-and-optional-typing)
+- [Further Reading](#further-reading)
+- [Related Topics](#related-topics)
 
 
 
@@ -1265,3 +1267,50 @@ int len(String s) { s.length() }
 
 
 In the ecosystem table of section E, the Java row reads: *"Static nominal checking; optional pluggable checkers via JSR 308; no gradual typing"*.
+
+---
+
+## Further Reading
+
+### Paradigms and Program Structure
+
+- Van Roy and Haridi — *Concepts, Techniques, and Models of Computer Programming* (2004)
+- Backus — [“Can Programming Be Liberated from the von Neumann Style?”](../../../works/papers/backus-1978-liberated.md) (1978)
+- Hughes — [“Why Functional Programming Matters”](../../../works/papers/hughes-1989-why-fp.md) (1989)
+- Hickey — [“Simple Made Easy”](../../../works/talks/hickey-2011-simple-made-easy.md) (2011)
+- [Alan Kay on object-oriented programming](https://www.purl.org/stefan_ram/pub/doc_kay_oop_en) — correspondence and historical terminology
+
+### Concurrency
+
+- Hewitt, Bishop, and Steiger — *A Universal Modular ACTOR Formalism for Artificial Intelligence* (1973)
+- Hoare — *Communicating Sequential Processes* (1978 paper; 1985 book)
+- Pike — [“Concurrency Is Not Parallelism”](https://go.dev/blog/waza-talk)
+
+### Types and Gradual Typing
+
+- Pierce — *Types and Programming Languages* (2002)
+- Siek and Taha — *Gradual Typing for Functional Languages* (2006)
+- Siek — [“What Is Gradual Typing?”](https://wphomes.soic.indiana.edu/jsiek/what-is-gradual-typing/) — explanatory introduction
+- [TypeScript: Type Compatibility](https://www.typescriptlang.org/docs/handbook/type-compatibility.html) — including its soundness trade-offs
+- [Python typing specification](https://typing.python.org/en/latest/spec/)
+- [Sorbet documentation](https://sorbet.org/docs/overview)
+- [Clojure spec guide](https://clojure.org/guides/spec)
+- [Elixir documentation](https://hexdocs.pm/elixir/) — consult the documentation for the release being discussed
+
+### Implementations and Concatenative Languages
+
+- [Rust Compiler Development Guide](https://rustc-dev-guide.rust-lang.org/)
+- [Miri](https://github.com/rust-lang/miri)
+- [CPython Developer's Guide](https://devguide.python.org/)
+- [V8 documentation](https://v8.dev/docs)
+- [concatenative.org](https://concatenative.org/)
+- [Factor](https://factorcode.org/)
+- [Forth standard](https://forth-standard.org/)
+
+## Related Topics
+
+- [Functional Programming](../functional/index.md) — functions, values, composition, and effects
+- [OOP & Design](../../design/index.md) — object models and design principles
+- [Concurrency](../concurrency/index.md) — coordination and concurrent execution
+- [Type Systems](../types/index.md) — typing, inference, and guarantees
+- [Languages](../../../languages/index.md) — concrete embodiments of programming ideas
