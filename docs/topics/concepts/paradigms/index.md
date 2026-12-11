@@ -1,1943 +1,1267 @@
-# Paradigms
-
-How we think about computation. Programming paradigms offer different
-mental models for structuring programs — different answers to questions
-such as "what is a program?", "how does it compute?", and "how do its
-parts interact?"
-
-This page maps those models alongside related properties of languages
-and implementations. It is a practical guide to their relationships,
-not a claim that there is one universally accepted classification.
+# Programming Paradigms
 
 ## Contents
 
-- [What Is a Paradigm?](#what-is-a-paradigm)
-- [The Big Picture: Six Complementary Questions](#the-big-picture-six-complementary-questions)
-    - [A. Control and Specification Style](#a-control-and-specification-style)
-    - [B. Organization and Abstraction](#b-organization-and-abstraction)
-    - [C. State and Effects](#c-state-and-effects)
-    - [D. Concurrency and Coordination](#d-concurrency-and-coordination)
-    - [E. Type Discipline](#e-type-discipline)
-    - [F. Implementation Strategy](#f-implementation-strategy)
-- [Mapping Languages and Styles](#mapping-languages-and-styles)
-- [Organization Models in Depth](#organization-models-in-depth)
-    - [Procedural Programming](#procedural-programming)
-    - [Object-Oriented Programming](#object-oriented-programming)
-    - [Functional Programming](#functional-programming)
-    - [Logic Programming](#logic-programming)
-    - [Applicative vs Concatenative Style](#applicative-vs-concatenative-style)
-- [Execution Models in Depth](#execution-models-in-depth)
-    - [Actor Model](#actor-model)
-    - [CSP — Communicating Sequential Processes](#csp-communicating-sequential-processes)
-    - [Comparison](#comparison)
-- [Declarative Techniques and DSLs](#declarative-techniques-and-dsls)
-- [Type Discipline in Practice](#type-discipline-in-practice)
-- [The Pragmatic View](#the-pragmatic-view)
-- [Historical Evolution](#historical-evolution)
-- [Further Reading](#further-reading)
-- [Related Topics](#related-topics)
+- [Part I. A Map of Paradigms](#part-i-a-map-of-paradigms)
+    1. [What is a paradigm](#1-what-is-a-paradigm)
+    2. [Six complementary questions](#2-six-complementary-questions) (diagram, notes, how to read the chart)
+    3. [The dimensions in detail](#3-the-dimensions-in-detail) (A–F)
+    4. [Additional dimensions](#4-additional-dimensions)
+    5. [Declarative techniques and DSLs](#5-declarative-techniques-and-dsls)
+    6. [Language summary table](#6-language-summary-table)
+    7. [Key takeaways](#7-key-takeaways)
+    8. [Brief timeline](#8-brief-timeline)
+    9. [Further reading](#9-further-reading)
+- [Part II. Type Discipline: A Detailed Analysis](#part-ii-type-discipline-a-detailed-analysis)
+    - [Map of the seven axes](#map-of-the-seven-axes)
+    1. [Time of checking](#1-time-of-checking)
+    2. [Annotations and type inference](#2-annotations-and-type-inference)
+    3. [Nominal and structural compatibility](#3-nominal-and-structural-compatibility)
+    4. [Polymorphism](#4-polymorphism)
+    5. [Expressiveness](#5-expressiveness)
+    6. [Guarantees](#6-guarantees)
+    7. [Gradual integration](#7-gradual-integration)
+- [Appendix A. Does Java have gradual and optional typing?](#appendix-a-does-java-have-gradual-and-optional-typing)
 
-## What Is a Paradigm?
 
-A programming paradigm is a **style of programming** supported by a set
-of concepts, abstractions, and computational conventions.
 
-The term is used at different levels:
+# Part I. A Map of Paradigms
 
-- **Imperative and declarative programming** describe broad approaches
-  to expressing computation.
-- **Procedural, object-oriented, functional, and logic programming**
-  emphasize particular abstractions and ways of composing programs.
-- **Actor, dataflow, and reactive programming** emphasize interaction,
-  dependencies, or the organization of ongoing computation.
 
-These categories overlap. Functional programming is commonly classified
-as declarative, and procedural programming as imperative. Those are useful
-classifications in some contexts, but they do not describe every aspect
-of a language or program.
+## 1. What is a paradigm
 
-For example:
 
-- Object-oriented code can use immutable objects and expression-based
-  transformations.
-- A functional language can support mutable references and imperative I/O.
-- Actor-based concurrency can coexist with functional or object-oriented
-  organization.
-- A statically typed language can be interpreted, and a dynamically typed
-  language can be compiled.
+A **paradigm** is a programming style based on a set of concepts, abstractions, and conventions about computation. The term in this sense was introduced by Floyd (Turing Award lecture, 1978). Van Roy ("Programming Paradigms for Dummies", the book *CTM*) treats a paradigm as a set of kernel concepts from which a language is assembled.
 
-The atlas therefore treats paradigms as **regions in a multidimensional
-map**, rather than requiring each one to occupy a single branch of a tree.
 
-Not every important language property is itself a paradigm. Type checking,
-garbage collection, and compilation strategy matter greatly, but answer
-different questions from "what abstractions organize this program?"
+- Paradigms **overlap**, so it is better to picture them as regions on a multidimensional map rather than branches of a tree.
+- Not every property of a language is a paradigm. Typing, garbage collection, and compilation strategy answer different questions.
+- It is important to distinguish:
+    - the **language** (constructs and their meaning);
+    - the **implementation** (compiler, interpreter, runtime);
+    - the **style** (how developers use the language's features);
+    - **libraries and frameworks** (they can add models: actors, reactive streams, declarative configuration).
+
+
+Example: "Java with immutable domain objects, Reactor, and HotSpot" is a more accurate description than just "Java is OOP".
+
+
+---
+
+
+## 2. Six complementary questions
+
 
 ```mermaid
-%%{init: {'theme': 'default', 'flowchart': {'wrappingWidth': 680, 'nodeSpacing': 8, 'rankSpacing': 16, 'padding': 24}}}%%
-flowchart TD
-    Q["<b style='font-size:20px'>How can we understand a language or programming style?</b>"]
+block-beta
+    columns 6
 
-    A["<b>A · Control and Specification</b><br/><small>How are computations described?</small>"]
-    B["<b>B · Organization and Abstraction</b><br/><small>Around what concepts is code organized?</small>"]
-    C["<b>C · State and Effects</b><br/><small>How are changes and external interactions represented?</small>"]
-    D["<b>D · Concurrency and Coordination</b><br/><small>How do activities coexist and communicate?</small>"]
-    E["<b>E · Type Discipline</b><br/><small>Which constraints are expressed and checked?</small>"]
-    F["<b>F · Implementation Strategy</b><br/><small>How is the program translated and executed?</small>"]
 
-    Q --> A
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
+    R0["<b>How to understand a programming language or style?</b>"]:6
 
-    style A fill:#f3e5f5
-    style B fill:#e1f5fe
-    style C fill:#fce4ec
-    style D fill:#e8f5e9
-    style E fill:#fff3e0
-    style F fill:#ede7f6
+
+    A["<b>A · Control<br/>and description</b>"]
+    B["<b>B · Organization<br/>and abstraction</b>"]
+    C["<b>C · State<br/>and effects</b>"]
+    D["<b>D · Concurrency<br/>and coordination</b>"]
+    E["<b>E · Type<br/>discipline</b>"]
+    F["<b>F · Implementation<br/>strategy</b> [F1]"]
+
+
+    A1["<b>Imperative</b><br/><i>C, Go, Ruby</i>"]
+    B1["<b>Procedural</b><br/><i>C, Pascal</i>"]
+    C1["<b>Immutability</b><br/><i>Clojure</i>"]
+    D1["<b>Execution:<br/>concurrency</b> [D1]<br/><i>Go, Erlang</i>"]
+    E1["<b>Static</b><br/><i>Java, Rust</i>"]
+    F1["<b>Compilation</b><br/><i>AOT: C, Rust, Go<br/>JIT: V8, HotSpot</i>"]
+
+
+    A2["<b>Declarative</b> [A1]<br/><i>SQL, Prolog, Terraform</i>"]
+    B2["<b>OOP</b> [B1]<br/><i>Java, Smalltalk, JavaScript</i>"]
+    C2["<b>Purity</b> [C1]<br/><i>Haskell</i>"]
+    D2["<b>Execution:<br/>parallelism</b> [D2]<br/><i>Rayon, CUDA</i>"]
+    E2["<b>Dynamic</b><br/><i>Python, Ruby</i>"]
+    F2["<b>Interpretation</b><br/><i>CPython</i>"]
+
+
+    A3["<b>Structured<br/>programming</b><br/><i>Pascal, C</i>"]
+    B3["<b>Functional</b><br/><i>Haskell, OCaml, Clojure</i>"]
+    C3["<b>Isolation</b><br/><i>Erlang</i>"]
+    D3["<b>Execution:<br/>async/await</b> [D3]<br/><i>JS, C#, Rust</i>"]
+    E3["<b>Gradual /<br/>optional</b> [E1]<br/><i>TypeScript, mypy, Sorbet</i>"]
+    F3["<b>Translation<br/>target</b><br/><i>machine code, bytecode,<br/>IR, JS</i>"]
+
+
+    A4["<b>Control<br/>abstractions</b> [A2]<br/><i>exceptions, generators</i>"]
+    B4["<b>Logic</b><br/><i>Prolog, Datalog</i>"]
+    C4["<b>Ownership</b> [C2]<br/><i>Rust</i>"]
+    D4["<b>Communication:<br/>shared memory</b><br/><i>Java threads, pthreads</i>"]
+    E4["<b>Type inference</b><br/><i>OCaml, Rust</i>"]
+    F4["<b>Runtime<br/>adaptation</b><br/><i>HotSpot, V8</i>"]
+
+
+    A5["<b>Evaluation<br/>strategy</b> [A3]<br/><i>ML: strict<br/>Haskell: lazy</i>"]
+    B5["<b>Component-based</b> [B2]<br/><i>OSGi, COM</i>"]
+    C5["<b>Update<br/>coordination</b> [C3]<br/><i>Clojure: STM, atoms</i>"]
+    D5["<b>Communication:<br/>actors</b> [D4]<br/><i>Erlang, Akka</i>"]
+    E5["<b>Compatibility</b><br/><i>nominal: Java<br/>structural: TS, Go</i>"]
+    F5["<b>Runtime<br/>services</b><br/><i>JVM, BEAM, Go</i>"]
+
+
+    space
+    B6["<b>Concatenative</b> [B3]<br/><i>Forth, Factor</i>"]
+    C6["<b>Resource<br/>lifecycle</b><br/><i>C++ RAII, try-with-resources</i>"]
+    D6["<b>Communication:<br/>CSP / channels</b> [D5]<br/><i>Go, core.async</i>"]
+    E6["<b>Polymorphism</b> [E2]<br/><i>Java, Haskell, Rust</i>"]
+    space
+
+
+    space
+    B7["<b>Array-oriented</b> [B4]<br/><i>APL, J, NumPy</i>"]
+    C7["<b>Error handling</b> [C4]<br/><i>Java, Rust, Go</i>"]
+    D7["<b>Triggers:<br/>event-driven</b><br/><i>GUI, Node.js</i>"]
+    E7["<b>Expressiveness</b><br/><i>ADTs, Idris</i>"]
+    space
+
+
+    space
+    B8["<b>Generic</b> [B5]<br/><i>C++ STL, Ada</i>"]
+    space
+    D8["<b>Triggers:<br/>reactive / dataflow</b> [D6]<br/><i>spreadsheets, Rx</i>"]
+    E8["<b>Guarantees</b> [E3]<br/><i>safe Rust, unsafe</i>"]
+    space
+
+
+    space
+    B9["<b>Aspect-oriented</b> [B6]<br/><i>AspectJ, Spring AOP</i>"]
+    space
+    space
+    space
+    space
+
+
+    classDef root fill:#000000,color:#ffffff,stroke:#ffffff,stroke-width:3px
+    classDef aH fill:#4a148c,color:#ffffff,stroke:#e1bee7,stroke-width:3px
+    classDef aM fill:#6a1b9a,color:#ffffff,stroke:#e1bee7,stroke-width:1.5px
+    classDef bH fill:#002f6c,color:#ffffff,stroke:#bbdefb,stroke-width:3px
+    classDef bM fill:#01579b,color:#ffffff,stroke:#bbdefb,stroke-width:1.5px
+    classDef cH fill:#880e4f,color:#ffffff,stroke:#f8bbd0,stroke-width:3px
+    classDef cM fill:#ad1457,color:#ffffff,stroke:#f8bbd0,stroke-width:1.5px
+    classDef dH fill:#0d3b12,color:#ffffff,stroke:#c8e6c9,stroke-width:3px
+    classDef dM fill:#1b5e20,color:#ffffff,stroke:#c8e6c9,stroke-width:1.5px
+    classDef eH fill:#7c2d00,color:#ffffff,stroke:#ffe0b2,stroke-width:3px
+    classDef eM fill:#a33a00,color:#ffffff,stroke:#ffe0b2,stroke-width:1.5px
+    classDef fH fill:#263238,color:#ffffff,stroke:#cfd8dc,stroke-width:3px
+    classDef fM fill:#455a64,color:#ffffff,stroke:#cfd8dc,stroke-width:1.5px
+
+
+    class R0 root
+    class A aH
+    class A1,A2,A3,A4,A5 aM
+    class B bH
+    class B1,B2,B3,B4,B5,B6,B7,B8,B9 bM
+    class C cH
+    class C1,C2,C3,C4,C5,C6,C7 cM
+    class D dH
+    class D1,D2,D3,D4,D5,D6,D7,D8 dM
+    class E eH
+    class E1,E2,E3,E4,E5,E6,E7,E8 eM
+    class F fH
+    class F1,F2,F3,F4,F5 fM
 ```
 
-These questions are **complementary, not strictly orthogonal**. A paradigm
-may influence several dimensions, and each dimension may contain multiple
-choices rather than a single scale.
 
-The distinction between language and implementation is especially important:
+### Notes on the diagram
 
-- A **language specification** defines constructs and their meaning.
-- An **implementation** realizes that language through a compiler,
-  interpreter, runtime, or a combination of them.
-- A **programming style** is how developers use those facilities.
-- Libraries and frameworks can introduce additional models, such as
-  actors, reactive streams, or declarative configuration.
 
-For example, "Java with immutable domain objects, Reactor, and HotSpot"
-describes a more specific combination than simply "Java is object-oriented."
+A `[X#]` marker in a block refers to the note with the same number. The letter is the dimension.
 
-#### Additional dimensions worth exploring 
 
-The six questions are an overview, not an exhaustive taxonomy. Other important dimensions include:
+**A · Control and description**
+- **[A1] Declarative.** This is a scale, not a ranking: loops and state updates → transformation pipelines → relations and constraints. The degree of declarativeness depends on the construct and the problem domain. Haskell is declarative only in the broad sense (expressions instead of commands). In the narrow sense (relations, constraints, desired state) these are SQL, Prolog, Terraform.
+- **[A2] Control abstractions.** Exceptions, generators, coroutines, continuations, and backtracking allow control flow to be managed by means other than `if` and loops. async/await and Prolog's search are built on them.
+- **[A3] Evaluation strategy.** Call-by-value, call-by-name, call-by-need; strict and non-strict semantics. Haskell is non-strict (usually call-by-need), but this does not give automatic parallelism.
 
-- **Evaluation strategy:** call-by-value, call-by-name, call-by-need;
-      strict and non-strict semantics.
-- **Memory and resource management:** manual allocation, tracing GC,
-      reference counting, ownership, borrowing, and deterministic cleanup.
-- **Abstraction and modularity:** modules, interfaces, traits, functors,
-      separate compilation, and dependency boundaries.
-- **Metaprogramming and staging:** macros, reflection, code generation,
-      compile-time evaluation, and staged computation.
-- **Determinism and search:** deterministic evaluation, nondeterministic
-      choice, backtracking, and probabilistic computation.
-- **Domain and specialization:** general-purpose languages, DSLs,
-      query languages, modeling languages, and configuration languages.
 
-These dimensions intersect with the six questions above. They are
-neighboring topics for the atlas to develop, not additional boxes
-into which every language must fit.
+**B · Organization and abstraction**
+- **[B1] OOP.** There are two lines: Kay/Smalltalk (messages, hidden state, late binding) and Simula (classes, inheritance, virtual methods). Classes are not mandatory: prototype-based OOP (Self, JavaScript) uses delegation.
+- **[B2] Component-based.** This is more of an architectural level: components are connected through contracts (ports, interfaces, lifecycle).
+- **[B3] Concatenative.** Program composition is expressed by juxtaposing fragments. An implicit stack is typical but not required.
+- **[B4] Array-oriented.** Operations are applied to whole arrays (implicit iteration, broadcasting). This is the style of the APL/J/K languages and libraries such as NumPy.
+- **[B5] Generic.** Algorithms are written over abstract requirements on types (concepts, iterators), without binding to concrete types. This is broader than "generics" as a type-system mechanism.
+- **[B6] Aspect-oriented.** Cross-cutting concerns (logging, security, transactions) are moved into separate modules (aspects). Spring AOP implements them through proxies.
+- The B models are not mutually exclusive and sit at different levels.
+
+
+**C · State and effects**
+- **[C1] Purity.** No observable effects; the result depends only on the inputs. In Haskell, effects are expressed through types (`IO`).
+- **[C2] Ownership.** Control over responsibility for a value or resource and access to it. It does not necessarily forbid mutation (in Rust, `&mut` is exclusive access).
+- **[C3] Update coordination.** Locks, atomics, transactions (STM), message passing.
+- **[C4] Error handling.** Exceptions, result values (`Result`/`Either`/`error`), return codes, conditions and restarts (Common Lisp), "let it crash" (Erlang).
+
+
+**D · Concurrency and coordination**
+- **[D1] Concurrency** is the organization of several logical activities, while **parallelism** is their physically simultaneous execution. A program can be both.
+- **[D2] Parallelism.** Multicore, SIMD, GPU. A distinction is made between data parallelism (one operation over many data items) and task parallelism (different tasks).
+- **[D3] Async/await.** Asynchronous code looks sequential; it is compiled into a state machine or coroutine over a future/promise. It is not the same as threads. Structured concurrency restricts the lifetime of tasks to a lexical scope.
+- **[D4] Actors.** Asynchronous messages, addressing by identity. Erlang processes are actor-like, although Erlang was not created following Hewitt.
+- **[D5] CSP.** Classically this is a rendezvous over shared events. Go channels and core.async are **CSP-inspired**.
+- **[D6] Reactive/dataflow.** Dependencies and change-propagation rules are specified explicitly. Event-driven and reactive programming overlap but are not synonyms.
+
+
+**E · Type discipline**
+- **[E1] Gradual / optional.** Gradual typing (Siek, Taha) inserts checks at boundaries; optional typing (pluggable types) is checked by an external analyzer and does not affect execution. More details in Part II, §7.
+- **[E2] Polymorphism.** Parametric (generics), subtyping, ad hoc (overloading, type classes, traits), variance. More details in Part II, §4.
+- **[E3] Guarantees.** Three different questions about correctness (soundness, precision, coverage). More details in Part II, §6.
+
+
+**F · Implementation strategy**
+- **[F1] Implementation does not determine semantics.** A JIT does not imply dynamic typing, bytecode does not imply interpretation, native compilation does not imply manual memory management, laziness does not imply interpretation.
+
+
+### How to read the chart
+
+
+- Color denotes the dimension (A–F). A block contains a name and characteristic languages or technologies; explanations are in the notes.
+- Blocks in a column are not mutually exclusive. One language runs through several columns, for example Java: A (imperative + declarative APIs) → B (OOP) → D (threads, async libraries, reactive libraries) → E (static, nominal) → F (bytecode + JIT).
+- Blocks within a single column are also not necessarily alternatives. In D, the column is grouped into sublevels: *Execution* → *Communication* → *Triggers*. Concurrency and parallelism can be combined; in B, different models are mixed within one program.
+- Column E is ordered the same way as the axes in Part II.
+
+
+| | Dimension | Question |
+|---|---|---|
+| **A** | Control and manner of description | How is the computation described? |
+| **B** | Organization and abstraction | What concepts is the code built around? |
+| **C** | State and effects | How are changes and interaction with the outside world represented? |
+| **D** | Concurrency and coordination | How do activities coexist and communicate? |
+| **E** | Type discipline | What constraints are expressed and when are they checked? |
+| **F** | Implementation strategy | How is the program translated and executed? |
+
+
+The dimensions are not strictly orthogonal: a paradigm can affect several of them at once.
+
 
 ---
 
-### A. Control and Specification Style
 
-**Question:** How explicitly does the program prescribe computational
-steps, rather than describe transformations, relationships, constraints,
-or desired results?
+## 3. The dimensions in detail
 
-Two broad tendencies are:
 
-- **Imperative:** express commands, state changes, and control flow.
-- **Declarative:** express relationships or desired properties while
-  leaving some operational choices to an evaluator, solver, or framework.
+### A. Control and manner of description
 
-A useful illustration is:
 
-```text
-More explicit operational control             More declarative specification
+- **Imperative style** — commands, state changes, control flow.
+- **Declarative style** — a description of relations or of the desired result. Some operational decisions are left to the evaluator, solver, or framework.
+- **Structured programming** — sequence, branching, and loops instead of arbitrary jumps (`goto`). The foundation of procedural languages.
+- **Control abstractions** — exceptions, generators, coroutines, continuations, backtracking. They weaken the linearity of flow without making the style declarative.
+- **Evaluation strategy** — call-by-value (strict), by name, by need (lazy).
 
-State updates and loops → Transformation pipelines → Relations and constraints
-```
 
-This is not an objective ranking of languages. Declarativeness depends on
-the construct, the domain, and the level of abstraction.
+Imperative and declarative styles are not two separate boxes but two ends of one axis (see [A1]).
 
-A pipeline specifies the order of transformations, for example, while
-leaving iteration mechanics implicit. A SQL query leaves many execution-plan
-choices to the database, but still specifies an exact relational operation.
-
-The same language supports different approaches:
-
-```java
-import java.math.BigDecimal;
-import java.util.List;
-
-public class Example {
-    record Order(BigDecimal price) {}
-
-    public static void main(String[] args) {
-        List<Order> orders = List.of(
-            new Order(new BigDecimal("10.00")),
-            new Order(new BigDecimal("25.00"))
-        );
-        BigDecimal threshold = new BigDecimal("15.00");
-
-        // Explicit iteration and accumulator updates.
-        BigDecimal imperativeTotal = BigDecimal.ZERO;
-        for (Order order : orders) {
-            if (order.price().compareTo(threshold) > 0) {
-                imperativeTotal = imperativeTotal.add(order.price());
-            }
-        }
-
-        // Transformation pipeline; iteration mechanics are implicit.
-        BigDecimal pipelineTotal = orders.stream()
-            .map(Order::price)
-            .filter(price -> price.compareTo(threshold) > 0)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        System.out.println(imperativeTotal); // 25.00
-        System.out.println(pipelineTotal);   // 25.00
-    }
-}
-```
-
-The second version is **more declarative about traversal**, but it still
-specifies a particular sequence of transformations.
-
-Likewise, sequential-looking syntax does not determine the paradigm:
-
-```haskell
-main :: IO ()
-main = do
-    putStrLn "Name?"
-    name <- getLine
-    putStrLn ("Hi " ++ name)
-```
-
-Haskell's `do` notation is syntax for composing monadic computations.
-In `IO`, it expresses sequencing of effects. It is not an imperative mode
-that disables Haskell's semantics, and it is also used with abstractions
-other than `IO`.
-
-**Broad paradigms and narrower models**
-
-Imperative and declarative programming are commonly called paradigms.
-This page separates control style from organization to make their
-relationships clearer, not to invalidate that terminology.
-
----
-
-### B. Organization and Abstraction
-
-**Question:** Around what central abstractions is code organized?
-
-| Model | Useful mental model | Central abstractions |
-|-------|---------------------|----------------------|
-| **Procedural** | Procedures operate on data | Procedures, functions, modules |
-| **Object-oriented** | Objects provide behavior through interfaces | Objects, methods, messages, interfaces |
-| **Functional** | Functions and expressions compose transformations | First-class functions, composition, values |
-| **Logic** | Relations describe what holds; queries ask for solutions | Predicates, facts, rules, logical variables |
-| **Component-based** | Components compose through defined contracts | Components, ports, interfaces, lifecycle |
-| **Concatenative** | Program fragments compose by juxtaposition | Words, quotations, composition |
-
-These are not mutually exclusive or all at the same conceptual level.
-For example, concatenative programming primarily distinguishes a
-composition model; component-based development often describes
-coarser-grained architecture.
-
-Functional and logic programming also make claims about computation,
-not merely source-code organization. Actor-based programming likewise
-influences both organization and coordination.
-
----
-
-### C. State and Effects
-
-**Question:** How are changing state and interactions with the outside
-world represented and controlled?
-
-An **effect** is an observable interaction beyond returning a value,
-such as mutation, I/O, or an exception. Which interactions count as
-effects depends on the semantic model being discussed.
-
-| Concern | Common approaches |
-|---------|-------------------|
-| **Data mutation** | Mutable objects and arrays; immutable values and persistent data structures |
-| **State sharing** | Shared references; actor-local state; ownership-controlled access |
-| **Effect expression** | Ordinary effectful calls; explicit effectful computations; effect systems |
-| **Coordination of updates** | Locks, atomics, transactions, message passing |
-| **Resource lifecycle** | Explicit cleanup, RAII, scoped resource management, ownership |
-
-Several distinctions matter:
-
-- **Immutability** means a value or data structure is not changed after
-  creation.
-- **Purity** concerns whether a computation has observable effects and
-  whether its result depends only on its inputs.
-- **Isolation** limits which computations can access particular state.
-- **Ownership** controls responsibility for and access to values or
-  resources; it does not necessarily prohibit mutation.
 
 Examples:
+- A loop with an accumulator in Java is imperative. `stream().map().filter().reduce()` is more declarative as far as traversal goes, but the order of transformations is still specified.
+- SQL leaves the choice of execution plan to the DBMS, but it still specifies the relational operation.
+- Laziness (Haskell) makes it possible to describe infinite structures, but it does not give automatic parallelism.
 
-- Java can use either mutable objects or immutable domain values.
-- Haskell distinguishes pure expressions from effectful computations
-  through abstractions such as `IO`; controlled mutation is still possible.
-- Clojure combines persistent immutable collections with explicit state
-  mechanisms such as atoms and refs.
-- Erlang processes can maintain evolving private state while ordinary
-  data values remain immutable.
-- Rust permits mutation but uses ownership and borrowing to constrain
-  aliasing and access in safe code.
 
-**Immutable data does not eliminate every state-related bug**
-Immutable data avoids in-place modification of those values. It does
-not prevent stale snapshots, incorrect update logic, or races involving
-external resources and mutable coordination mechanisms.
+### B. Organization and abstraction
 
----
 
-### D. Concurrency and Coordination
+| Model | Idea | Key abstractions |
+|---|---|---|
+| **Procedural** | Procedures operate on data | Procedures, functions, modules |
+| **OOP** | Objects provide behavior through interfaces | Objects, methods, messages, interfaces |
+| **Functional** | Functions and expressions compose transformations | First-class functions, composition, values |
+| **Logic** | Relations describe what is true; queries search for solutions | Predicates, facts, rules, logic variables |
+| **Component-based** | Components are connected through contracts | Components, ports, interfaces, lifecycle |
+| **Concatenative** | Program fragments are composed by juxtaposition | Words, quotations, composition |
+| **Array-oriented** | Operations on whole arrays | Rank, array shapes, broadcasting, reductions |
+| **Generic** | Algorithms over abstract requirements on types | Templates/generics, concepts, iterators |
+| **Aspect-oriented** | Cross-cutting concerns are extracted into separate modules | Aspects, pointcuts, advice, join points |
 
-**Question:** How do computational activities coexist, communicate, and
-respond to change?
 
-This question contains several related dimensions:
+The models are not mutually exclusive and sit at different levels.
 
-| Concern | Key idea | Examples |
-|---------|----------|----------|
-| **Sequential computation** | Activities proceed without concurrent progress at the level being modeled | A simple batch algorithm |
-| **Concurrency** | Multiple logical activities can make progress | Goroutines, Erlang processes, async tasks |
-| **Parallelism** | Computations execute at the same physical time | Multicore workers, GPU kernels |
-| **Communication** | Activities exchange information or coordinate access | Shared memory, actors, channels |
-| **Event-driven organization** | Events trigger handlers or state transitions | GUI applications, Node.js servers |
-| **Reactive/dataflow organization** | Dependencies or streams drive propagation | Spreadsheets, reactive streams, dataflow graphs |
 
-A program can be **event-driven, concurrent, and parallel** at the same
-time. These labels are not alternatives in a single list.
+**Procedural.** The unit of organization is the procedure, often within a module. Languages: C, Pascal, Fortran, BASIC. Relies on structured programming.
 
-**Concurrent ≠ Parallel**
-Concurrency concerns the organization of multiple activities.
-Parallelism concerns simultaneous execution.
 
-    A concurrent program may run on one core. Conversely, a compiler or
-    library may parallelize an operation without the programmer explicitly
-    creating tasks.
+**OOP.** A program is a set of objects that encapsulate state and expose behavior through methods or messages.
+- *Kay/Smalltalk line:* message passing, hidden state, the latest possible binding.
+- *Simula line:* classes, inheritance, virtual methods, modeling of the problem domain (influenced C++, Java, C#).
+- Classes are not mandatory: in **prototype-based OOP** (Self, JavaScript), reuse is built on objects and delegation.
+- Objects can be immutable, and methods can be free of side effects.
+- Languages: Simula, Smalltalk, Self, C++, Java, C#, Python, Ruby, JavaScript, Kotlin.
 
-    See Rob Pike —
-    ["Concurrency Is Not Parallelism"](https://go.dev/blog/waza-talk).
 
-Reactive programming and event-driven programming overlap but are not
-synonyms. Event-driven code may consist of independent handlers, whereas
-reactive abstractions typically make dependencies, streams, or propagation
-rules explicit.
+**Functional.** Functions are values, and a program is a composition of expressions.
+- A **pure function** has no side effects and depends only on its arguments.
+- **Referential transparency:** an expression can be replaced by its value without changing behavior.
+- **Immutable and persistent data structures:** old and new versions coexist, sharing the unchanged part.
+- **Algebraic data types and pattern matching** (especially in statically typed languages).
+- Functional style allows mutability, exceptions, and I/O. "Pure" FP restricts effects strictly.
+- Languages: Lisp, Scheme, ML, Haskell, OCaml, Erlang, Clojure, F#, Scala, Elixir.
 
-Similarly, dataflow is broader than any one reactive library: spreadsheets
-and batch processing graphs also organize computation through dependencies.
 
----
+**Logic.** A program is facts and rules; execution is answering a query.
+- There is a *declarative reading* (which relations hold) and an *operational* one (how the implementation searches for an answer).
+- In Prolog: unification, depth-first search with backtracking. The order of clauses and goals affects performance, the order of answers, and termination.
+- Practical Prolog contains `cut`, I/O, and effects. Negation as failure is not classical negation.
+- **Constraint logic programming** combines relations with specialized constraint solvers.
+- Datalog usually evaluates rules to a fixed point rather than by backtracking search.
+- Languages and systems: Prolog, Datalog, miniKanren, core.logic.
 
-### E. Type Discipline
 
-**Question:** What constraints on values and expressions can be described,
-and when and how are they checked?
+**Applicative and concatenative style** (the manner of application and composition):
+- *Applicative:* a function is applied to explicit arguments — `f(g(x))`. Not to be confused with applicative evaluation order or with the `Applicative` type class in Haskell.
+- *Concatenative:* joining program fragments means composing them. An implicit stack is often (but not necessarily) used: `3 4 + 2 *`. Languages: Forth, Factor, Joy, PostScript.
+- Related but not identical concepts: **stack-based** (an operand model) and **point-free/tacit** (an expression without explicit arguments, e.g. `filter positive . map double`).
 
-The familiar distinction is:
 
-- **Static typing:** type analysis checks constraints before the relevant
-  code executes.
-- **Dynamic typing:** operations inspect or check relevant type properties
-  during execution.
+**Array-oriented.** The basic unit is the array, and operations act on it as a whole; index loops become implicit.
+- Key ideas: array rank and shape, element-wise operations, broadcasting, reductions and scans.
+- Languages: APL (Iverson), J, K/q, MATLAB, R. As a library style — NumPy, Julia (in particular).
+- Often combined with the tacit style (APL/J). Maps well onto SIMD and GPUs, but "vectorization" is also an optimization technique, not just a paradigm.
 
-This does not mean statically typed languages perform no runtime checks,
-or dynamically typed languages cannot receive static analysis.
 
-Type discipline includes several additional dimensions:
+**Generic.** The idea of Musser and Stepanov: write algorithms over abstract requirements on types ("what is needed from a type") while preserving the efficiency of concrete implementations.
+- Implementations: templates and concepts in C++ (STL), generics in Ada, traits in Rust, type classes in Haskell.
+- Not the same as "generics" as a construct: parametric polymorphism is a mechanism, while generic programming is a style of designing libraries around concepts (iterators, ranges).
+
+
+**Aspect-oriented (AOP).** Isolates *cross-cutting* concerns that do not fit into a single module hierarchy: logging, security, transactions, caching.
+- Terms: aspect, join point (a point in the program), pointcut (a selection of points), advice (code at those points), weaving (injection).
+- Implementations: AspectJ (bytecode weaving), Spring AOP (proxies and interceptors), decorators and middleware as lightweight analogues.
+- Risk: implicit control flow — it is hard to understand what is executed on a call.
+
+
+### C. State and effects
+
+
+An **effect** is an observable interaction beyond returning a value: mutation, I/O, an exception.
+
+
+- **Immutability** — a value does not change after creation.
+- **Purity** — computation without observable effects; the result depends only on the inputs.
+- **Isolation** — restricting the set of computations that have access to state.
+- **Ownership** — control over responsibility for a value or resource and access to it. It does not necessarily forbid mutation.
+
+
+| Aspect | Approaches |
+|---|---|
+| Data mutation | Mutable objects and arrays; immutable values and persistent structures |
+| State sharing | Shared references; an actor's local state; access under ownership control |
+| Expressing effects | Ordinary calls with effects; explicit effectful computations; effect systems |
+| Update coordination | Locks, atomics, transactions (STM), message passing |
+| Resource lifecycle | Explicit cleanup, RAII, scoped management (`try-with-resources`, `with`), ownership |
+| Error handling | Exceptions; result values; return codes; conditions and restarts; "let it crash" |
+
+
+**Error handling** is also an effect, and its styles differ greatly:
+
+
+| Approach | Essence | Examples |
+|---|---|---|
+| Exceptions | Non-local exit up the stack | Java, Python, C# |
+| Checked exceptions | Exceptions are part of the signature | Java `throws` |
+| Result values | An error is an ordinary value, the type reminds you to check | Rust `Result`, Haskell `Either`, Go `error` |
+| Return codes | An error is encoded as a value, checking is up to the programmer | C, `errno` |
+| Conditions and restarts | A handler can offer a way to continue | Common Lisp |
+| Isolation and restart | A process crashes, a supervisor restarts it | Erlang/Elixir |
+
+
+Immutability does not protect against stale snapshots, bugs in update logic, and races on external resources.
+
+
+### D. Concurrency and coordination
+
+
+| Concept | Essence | Examples |
+|---|---|---|
+| Sequential computation | No simultaneous progress at the level under consideration | A simple batch algorithm |
+| **Concurrency** | Several logical activities can make progress | Goroutines, Erlang processes, async tasks |
+| **Parallelism** | Computations are executed physically simultaneously | Multicore, SIMD, GPU |
+| **Async/await** | Asynchronous code in sequential form over a future/promise | JS, C#, Rust, Python, Kotlin |
+| Communication | Information exchange or access coordination | Shared memory, actors, channels |
+| Event-driven organization | Events trigger handlers or state transitions | GUI, Node.js |
+| Reactive/dataflow | Dependencies or streams drive change propagation | Spreadsheets, reactive streams |
+
+
+- **Concurrency ≠ parallelism:** the former is the organization of activities, the latter is simultaneous execution.
+- A program can be event-driven, concurrent, and parallel at the same time.
+- Event-driven and reactive programming overlap but are not synonyms: in reactive programming, dependencies and propagation rules are explicit.
+
+
+**Data and task parallelism.**
+- *Data parallelism:* one operation is applied to many elements (SIMD, GPU, `parallel streams`, Rayon, array operations).
+- *Task parallelism:* different tasks are executed simultaneously (fork-join, thread pools).
+- Parallelism does not require a concurrency model: a pure `map` over an array is parallelized without shared state.
+
+
+**Async/await and future/promise.**
+- A future/promise is an object meaning "the value will appear later". `async/await` is syntax that the compiler turns into a state machine (a coroutine).
+- This is not threads: on one thread (JS) or on a pool (C#, Rust runtimes), many tasks are executed, switching at `await` points.
+- A typical problem is "function coloring": asynchronous and synchronous functions mix poorly.
+- **Structured concurrency:** the lifetime of spawned tasks is bounded by a scope, and errors and cancellation propagate predictably (Kotlin coroutine scopes, Trio, Swift task groups, in the JDK — `StructuredTaskScope`, a preview API).
+
+
+**Software transactional memory (STM).** A group of updates to shared memory is executed as a transaction with rollback and retry on conflict (Clojure refs, Haskell STM). It works only for updates controlled by the STM itself; external effects inside a transaction are not allowed.
+
+
+**The actor model** (Hewitt, Bishop, Steiger, 1973). In response to a message, an actor can send messages, create actors, and define its behavior for subsequent messages. Communication is asynchronous, and the recipient is determined by the actor's identity. Usually an actor has private state and processes messages sequentially. The semantics of delivery, ordering, and failures depends on the implementation. Examples: Akka; Erlang/Elixir processes are actor-like (Erlang developed independently of Hewitt's work).
+
+
+**CSP** (Hoare, 1978). Independent sequential processes synchronize through shared events. In the classical model this is a rendezvous. The occam language directly embodies the ideas of CSP; Go and core.async provide channels (including buffered ones) and are called **CSP-inspired**.
+
+
+| | Actors | CSP / channels |
+|---|---|---|
+| Point of connection | Actor identity/address | Channel or shared event |
+| Interaction | Asynchronous send | Rendezvous or buffered operations |
+| Synchronization | Through message protocols | Tied to the communication itself |
+
+
+Neither model by itself solves the problems of distributed systems, deadlocks, and overload. Safe Rust rules out data races (and ensures memory safety), but not deadlocks or logical races.
+
+
+### E. Type discipline
+
+
+In brief (details in Part II):
+- **Static typing:** constraints are checked before the code runs. **Dynamic typing:** type properties are checked at run time.
+- Static languages also perform run-time checks, and dynamic ones can receive static analysis.
+- The terms "strong/weak typing" are defined inconsistently. It is better to speak concretely: about conversions, checks, memory safety, type-system guarantees.
+
 
 | Dimension | Question | Examples |
-|-----------|----------|----------|
-| **Annotations and inference** | Which types must be written, and which can be inferred? | Local inference in Java and Rust; extensive inference in ML-family languages |
-| **Nominal and structural compatibility** | Does compatibility depend on declared identity, structure, or both? | Java classes; TypeScript object types; Go interfaces |
-| **Expressiveness** | Which properties can types describe? | Generics, algebraic data types, dependent types, effect types |
-| **Guarantees** | What does successful checking establish under the system's assumptions? | Type safety in a specified safe subset |
-| **Gradual integration** | How do typed and dynamically unknown values interact? | Python typing tools, TypeScript, Sorbet, research gradual languages |
+|---|---|---|
+| Time of checking | When constraints are checked | Java, Python |
+| Annotations and type inference | What must be written and what is inferred | Local inference in Java and Rust; extended in the ML family |
+| Nominal/structural compatibility | Whether compatibility is determined by declaration, by structure, or both | Java classes; TypeScript object types; Go interfaces |
+| Polymorphism | How one piece of code works with different types | Generics, subtypes, type classes, traits |
+| Expressiveness | What can be described with types | ADTs, dependent types, effect types |
+| Guarantees | What a successful check establishes | Type safety in the safe subset |
+| Gradual integration | How typed and unknown values interact | Python typing, TypeScript, Sorbet |
 
-These dimensions are not binary labels for whole languages:
 
-- Java has nominal class types and also supports type inference.
-- Go uses structural compatibility for interfaces, but also has named types
-  with identity.
-- TypeScript is predominantly structural, with some nominal-like behavior.
-- Rust infers many local types but generally requires explicit public
-  function signatures.
+Comparison of ecosystems:
 
-Terms such as **strong typing** and **weak typing** have inconsistent
-definitions. Prefer a specific claim about coercions, checking, memory
-safety, or type-system guarantees.
 
-#### Trade-offs in Gradual Typing
+| Ecosystem | Mechanism | Runtime behavior | Limitation |
+|---|---|---|---|
+| Python + mypy/Pyright | External static analysis | Annotations are usually not checked | `Any`, untyped code |
+| TypeScript | Static structural checking | Types are erased | Intentional unsoundness (not only `any`) |
+| Java (javac + JVM) | Static nominal checking, local inference; optional pluggable checkers (JSR 308); no gradual typing | Class types are preserved; casts are checked; bytecode verifier | Type erasure in generics, `null`, unchecked casts, reflection, `Object` |
+| Ruby + Sorbet | Static analysis + `sig`, checked by `sorbet-runtime` at call time | Checks are performed by default, behavior is configurable | `T.untyped`, code without `sig` |
+| Clojure + spec | Validation, instrumentation, generative testing | Checks where enabled | Not a static guarantee for the whole program |
+| Elixir | Evolving compiler analysis, set-theoretic types | BEAM runtime | Depends on the release |
+| Haskell | Static checking, broad inference | Types are erased, no checks at boundaries | Exceptions, non-termination, unsafe |
 
-Gradual typing studies how statically typed and dynamically typed parts of
-a program can coexist and interact.
 
-In practical ecosystems, related terms such as **optional typing** are also
-used. They are not always interchangeable:
+### F. Implementation strategy
 
-- An optional checker may analyze annotations without changing execution.
-- A sound gradual language may insert runtime checks at typed/dynamic
-  boundaries to enforce its guarantees.
-- Merely making validation rules optional does not turn a contract library
-  into a gradual type system.
 
-Important trade-offs include:
-
-- strength and scope of guarantees;
-- compatibility with existing dynamic code;
-- annotation and migration effort;
-- precision of inference and diagnostics;
-- runtime checking costs;
-- implementation complexity.
-
-There is no general theorem that a system must choose exactly two of
-"sound," "gradual," and "developer-friendly." In particular, soundness
-does not require complete manual annotation: inference can establish
-strong guarantees with relatively little annotation.
-
-#### What Does Soundness Mean Here?
-
-A soundness claim must identify the property being guaranteed and the
-assumptions under which it holds.
-
-Distinguish three questions:
-
-1. **Type safety:** can an accepted program perform an operation forbidden
-   by the language's type-safety model?
-2. **Diagnostic validity:** if the checker reports a particular error,
-   is that diagnosis justified?
-3. **Analysis completeness:** will every relevant error be detected?
-
-These are different guarantees.
-
-A checker that reports only definitely invalid operations may leave many
-potential failures unreported. Conversely, a conservative checker may
-reject programs that would execute successfully.
-
-In sound gradual systems, a program can pass static checking and later
-fail a **defined runtime cast or boundary check**. Such a controlled failure
-does not automatically contradict the system's soundness theorem.
-
-**No warning is not a universal correctness proof**
-    Even strong type systems generally do not establish all of termination,
-    absence of exceptions, correct business logic, valid input contents,
-    and safe foreign code.
-
-    Guarantees must be stated for a particular language, configuration, and safe subset.
-
-#### Gradual and Optional Typing Across the Ecosystem
-
-**Python — annotations and external analysis**
-
-```python
-from typing import Any
-
-# By default, mypy usually does not type-check the body of a
-# completely unannotated function. Configuration can change this.
-def add_untyped(x, y):
-    return x + y
-
-def add_typed(x: int, y: int) -> int:
-    return x + y
-
-# Any permits an unchecked flow through the annotated boundary.
-def process(value: Any) -> str:
-    return value
-
-result = process(42)  # Checker permits it; runtime result is an int.
-```
-
-Python annotations are not normally enforced by the Python runtime.
-Tools such as mypy and Pyright analyze them externally.
-
-`Any` permits operations and assignments that a checker could not justify
-for an arbitrary unknown value. It weakens guarantees wherever those
-unchecked flows matter, but does not necessarily erase every unrelated
-type fact in the program.
-
-**TypeScript — structural checking with deliberate soundness trade-offs**
-
-```typescript
-interface HasName {
-    name: string;
-}
-
-function greet(value: HasName): string {
-    return "Hello, " + value.name;
-}
-
-const user = { name: "Alice", age: 30 };
-greet(user); // OK: structurally compatible.
-
-// A fresh object literal receives an additional excess-property check:
-// greet({ name: "Alice", age: 30 }); // Error: age is not declared in HasName.
-
-function risky(value: any) {
-    value.nonExistent(); // No static error; may fail at runtime.
-}
-
-function safer(value: unknown) {
-    if (typeof value === "string") {
-        console.log(value.toUpperCase());
-    }
-}
-```
-
-TypeScript deliberately trades some soundness for compatibility and
-usability. Its unchecked cases are not limited to `any`.
-
-For example, with `strict` enabled but `noUncheckedIndexedAccess` disabled:
-
-```typescript
-const values: number[] = [1];
-const value: number = values[10]; // Actually undefined at runtime.
-```
-
-`unknown` is safer than `any` for representing an unknown value because
-it requires narrowing before most operations. It does not make the
-entire type system sound, and it is not the same kind of escape hatch.
-
-**Ruby — Sorbet, RBS, and separate roles**
-
-```ruby
-# typed: true
-
-require "sorbet-runtime"
-extend T::Sig
-
-sig { params(value: T.untyped).returns(String) }
-def process(value)
-  value.to_s
-end
-
-sig { params(name: String, age: Integer).returns(String) }
-def greet(name, age)
-  "#{name} is #{age}"
-end
-```
-
-Sorbet combines static analysis with an optional runtime signature-checking
-library. `T.untyped` allows unchecked interactions.
-
-File-level strictness affects checking:
-
-- `typed: false` still participates in parts of analysis and contributes
-  definitions.
-- `typed: true` enables type checking without requiring every method
-  signature.
-- `typed: strict` imposes stronger signature and typing requirements.
-- `typed: ignore` more substantially excludes a file from analysis.
-
-**RBS** is a language for describing Ruby type signatures. Tools such as
-Steep use those signatures for checking; RBS itself is not a type checker.
-
-**Clojure — specifications and runtime validation**
-
-```clojure
-(require '[clojure.spec.alpha :as s])
-(require '[clojure.spec.test.alpha :as stest])
-
-(s/def ::age pos-int?)
-(s/def ::name string?)
-(s/def ::user (s/keys :req [::name ::age]))
-
-(s/valid? ::user {::name "Alice" ::age 30})  ; => true
-(s/valid? ::user {::name "Alice" ::age -1})  ; => false
-
-(defn greet [name age]
-  (str name " is " age))
-
-(s/fdef greet
-  :args (s/cat :name ::name :age ::age)
-  :ret string?)
-
-;; fdef declares a specification; instrument enables argument checking.
-(stest/instrument `greet)
-```
-
-`clojure.spec` supports validation, function specifications,
-instrumentation, and generative testing. Standard instrumentation checks
-function arguments; it does not automatically enforce every `:ret` and
-`:fn` specification on every call. Those specifications also support
-checks such as generative testing with `stest/check`.
-
-Optional specifications are useful but are not, by themselves, a sound
-gradual type system. Clojure also has separate static-typing projects;
-runtime contracts are not its only possible approach.
-
-**Elixir — evolving compiler analysis and gradual set-theoretic typing**
-
-Elixir's compiler type analysis is being developed incrementally.
-Its design uses set-theoretic types and gradual information to improve
-checking without requiring developers to annotate every function.
-
-Patterns, guards, and operations already provide useful information:
-
-```elixir
-defmodule Example do
-  def read_port do
-    case System.get_env("PORT") do
-      nil ->
-        :not_found
-
-      value ->
-        # Here value is a binary.
-        # Its contents may still be invalid as an integer.
-        {:ok, String.to_integer(value)}
-    end
-  end
-
-  def add_a_and_b(%{a: a, b: b})
-      when is_number(a) and is_number(b) do
-    a + b
-  end
-end
-```
-
-The design can retain constraints on dynamically known values rather than
-treating every uncertain value as completely unconstrained. Its
-`dynamic()` terminology should be explained in terms of Elixir's own type
-system, not assumed to mean exactly the same thing as TypeScript's `any`.
-
-However:
-
-- Compatibility with **some** possible value does not establish safety
-  for **every** possible value.
-- Reporting definitely incompatible operations is not equivalent to
-  proving that every accepted program is free of type errors.
-- Type narrowing is not unique to Elixir.
-- A value known to be a binary is not necessarily a valid numeric string.
-
-Exact inference capabilities, warning categories, and guarantees are
-release-dependent. They should be documented against a specific Elixir
-release and its official type-system documentation, rather than grouped
-under an open-ended claim such as "1.18+ is sound."
-
-#### Comparison of Practical Guarantees
-
-| Ecosystem | Main checking mechanism | Runtime behavior | Important limitation |
-|-----------|-------------------------|------------------|----------------------|
-| Python + mypy/Pyright | External static analysis | Annotations normally do not add runtime enforcement | `Any`, untyped code, and inaccurate declarations weaken guarantees |
-| TypeScript | Static structural checking | Types are erased; JavaScript executes | Deliberate unsoundness exists beyond `any` |
-| Ruby + Sorbet | Static analysis; optional runtime signature checks | Enforcement depends on library and configuration | `T.untyped` and unchecked boundaries limit guarantees |
-| Clojure + spec | Explicit validation, instrumentation, generative testing | Checks occur where enabled | Not a whole-program static type-safety guarantee |
-| Elixir compiler analysis | Evolving inference and gradual type analysis | Existing language runtime behavior remains relevant | Guarantees depend on the implemented analysis and release |
-| Haskell | Static type checking with extensive inference | No automatic gradual boundary-checking layer | Guarantees concern the safe subset; exceptions, nontermination, and unsafe facilities remain |
-
-**Gradual typing is an active research area**
-    Jeremy Siek and Walid Taha introduced the term in their 2006 work on
-    gradual typing for functional languages.
-
-    Modern ecosystems implement different combinations of annotations,
-    inference, unknown types, runtime checks, and escape hatches. Compare
-    their stated guarantees rather than treating "gradual" as a single
-    quality level.
-
----
-
-### F. Implementation Strategy
-
-**Question:** How does a particular implementation translate and execute
-a program?
-
-Compilation and interpretation are mechanisms, not mutually exclusive
-categories of languages.
-
-- A **compiler** translates a program from one representation into another.
+- A **compiler** translates a program from one representation to another.
 - An **interpreter** executes a program by processing its representation.
-- A system may compile one representation and interpret the next.
-- The same language can have implementations with different strategies.
+- These are mechanisms, not mutually exclusive categories of languages. A system can compile to one representation and interpret the next. One language can have implementations with different strategies.
 
-Common implementation properties include:
 
-| Property | Possibilities |
-|----------|---------------|
-| **Compilation timing** | Ahead-of-time (AOT), just-in-time (JIT), combinations |
-| **Translation target** | Native machine code, bytecode, another intermediate representation, another source language |
-| **Interpretation level** | Syntax tree, bytecode, another executable representation |
-| **Runtime adaptation** | Profiling, specialization, tiered compilation, deoptimization |
-| **Runtime services** | Garbage collection, scheduling, dynamic loading, exception handling |
+| Property | Options |
+|---|---|
+| Compilation time | AOT (ahead of time), JIT (at run time), combinations |
+| Translation target | Machine code, bytecode, another intermediate representation, another source language |
+| Level of interpretation | Syntax tree, bytecode, other |
+| Runtime adaptation | Profiling, specialization, tiered compilation, deoptimization |
+| Runtime services | Garbage collection, scheduler, dynamic loading, exceptions |
 
-These describe an **execution pipeline**, not a single spectrum.
 
-#### Typical Pipelines
+Typical pipelines (not an essence of the language):
+- **C (GCC/Clang):** source → IR → native object code → executable.
+- **Rust (rustc + LLVM):** source → AST → HIR → THIR → MIR → LLVM IR → object code → executable. MIR is used for the borrow checker, analysis, and optimizations. Miri interprets MIR to look for undefined behavior.
+- **Go (gc):** source → SSA → machine code; the runtime (GC, goroutine scheduler) is linked into the binary.
+- **Java (HotSpot):** source → JVM bytecode → interpretation and tiered JIT. **GraalVM Native Image:** bytecode → "closed world" analysis → native executable (AOT).
+- **Python (CPython):** source → AST → bytecode → its execution. **PyPy:** an interpreter plus a tracing JIT.
+- **JavaScript (V8):** source → bytecode → interpretation and tiered JIT.
+- **TypeScript:** type checking plus JS generation, then the JS engine's pipeline; types are erased.
+- **WebAssembly:** C/Rust, etc. → Wasm module → execution in an engine (interpretation, JIT, or AOT).
+- **Haskell (GHC):** source → Core → STG → native code (interactive modes exist as well).
+- **Erlang/Elixir:** source → BEAM code → interpreter or the BeamAsm JIT.
+- **Clojure:** reading forms → macro expansion → JVM bytecode, usually on the fly (AOT compilation is also possible).
+- **SQL (DBMS):** text → parsing → logical plan → optimization → physical plan → executor.
 
-| Implementation / configuration | Typical path | Important qualification |
-|--------------------------------|--------------|-------------------------|
-| C through GCC or Clang | Source → compiler IRs → native object code → linked executable | C can also be interpreted; AOT is the conventional implementation strategy |
-| Rust through standard `rustc` with LLVM | Source → AST → HIR → THIR → MIR → LLVM IR → native object code → linked executable | Simplified internal pipeline; alternate backends and targets exist |
-| Java through HotSpot | Source → JVM bytecode → interpretation and tiered JIT → native execution | Some code may remain interpreted; other JVM and AOT configurations differ |
-| Python through conventional CPython | Source → AST → bytecode → bytecode evaluation | JIT facilities depend on version and build; they are not assumed here |
-| Python through PyPy | Bytecode interpretation + tracing JIT for hot paths | Runtime profiling drives compilation decisions |
-| JavaScript through V8 | Source → bytecode → interpretation and tiered JIT | Engine tiers and details evolve |
-| TypeScript through `tsc`, then a JS engine | Type checking + JavaScript emission → JavaScript implementation pipeline | Type checking and execution are separate; types are erased |
-| Haskell through GHC, native-code configuration | Source → Core → STG and lower-level representations → native code | GHC also provides interactive execution modes; backends vary |
-| Erlang/Elixir on Erlang/OTP | Source → BEAM code → interpreter or BeamAsm JIT, depending on runtime configuration | The VM supplies process scheduling and other runtime services |
 
-The table describes common configurations, not essential properties
-of the languages.
+Implementation does not determine semantics (see [F1]).
 
-#### Rust: Multiple Intermediate Representations
 
-Rust is a useful example of why "compiled to machine code" is only the
-outermost description of a compiler.
+---
 
-A simplified LLVM-backed pipeline is:
+
+## 4. Additional dimensions
+
+
+- **Memory and resource management:** manual, tracing GC, reference counting, ownership and borrowing, deterministic cleanup.
+- **Modularity:** modules, interfaces, traits, functors, separate compilation.
+- **Metaprogramming:** macros, reflection, code generation, compile-time computation.
+- **Determinism and search:** deterministic computation, nondeterministic choice, backtracking, probabilistic computation.
+- **Problem domain:** general-purpose languages, DSLs, query, modeling, and configuration languages.
+
+
+(Evaluation strategy has been moved to section A.)
+
+
+---
+
+
+## 5. Declarative techniques and DSLs
+
+
+| Technique | Area | Declarative element |
+|---|---|---|
+| SQL | Data access | Relations, filtering, grouping |
+| GraphQL | API queries | The shape of the desired result |
+| HTML/CSS | Documents and presentation | Structure, semantics, style |
+| Regular expressions | Text matching | Patterns of acceptable text |
+| Build systems | Dependencies | Targets and dependencies |
+| Infrastructure as code (Terraform, Kubernetes) | Deployment | Desired state; controllers bring the system to it (reconciliation) |
+| Constraint programming, ASP, SAT/SMT | Search and optimization | Variables, domains, constraints, formulas |
+| Reactive/dataflow systems | Change propagation | Dependencies and stream transformations |
+
+
+In practice, styles are mixed: a Makefile combines dependencies with imperative recipes, the Gradle DSL can execute arbitrary code, and SQL has procedural extensions. **Annotations** are a mechanism, not a paradigm (Spring: `@Transactional` works through proxies and interceptors; this technique belongs to the aspect-oriented style, see [B6]).
+
+
+---
+
+
+## 6. Language summary table
+
+
+Typical styles and capabilities, not an exclusive classification. The values in column B are taken from the diagram; "—" means a model outside the diagram's list.
+
+
+| Language | A: control | B: organization | C: state | D: concurrency | E: types | F: implementation |
+|---|---|---|---|---|---|---|
+| **C** | Imperative, structured | Procedural, modular | Explicit mutation, manual resources | Threads, atomics, libraries | Static, explicit declarations | AOT, native code |
+| **C++** | Imperative | Procedural, OOP, generic | Mutation, RAII, move semantics | Threads, atomics, `std::async`, C++20 coroutines | Static, nominal; templates checked at instantiation, concepts (C++20) | AOT, native code |
+| **Java** | Imperative + declarative APIs | Class-based OOP, functional elements | Mutable and immutable objects | Threads, executors, virtual threads, reactive libraries | Static, nominal, partial inference | JVM bytecode, interpretation/JIT |
+| **C#** | Imperative + LINQ | OOP, functional elements | Mutable objects, `record` | `Task`, async/await, threads | Static, nominal, `var`; `dynamic` is a gradual feature | IL, CLR: JIT or AOT |
+| **Kotlin** | Imperative + functional | OOP, functional elements | `val`/`var`, data classes | Coroutines, structured concurrency | Static, null-safety in types, local inference | JVM, JS, Native |
+| **Scala** | Mixed | OOP + functional | Immutable collections, `val` | `Future`, effect libraries, actors (Akka) | Static, rich, inference, `given`/`implicit` | JVM (also JS, Native) |
+| **Swift** | Imperative | OOP, protocols, functional elements, generic | Value types, ARC | async/await, actors, task groups | Static, nominal, local inference | AOT (LLVM) |
+| **Haskell** | Expressions, declarative in the broad sense | Functional | Pure expressions, explicit effects | Explicit concurrency, STM, parallel abstractions | Static, broad inference | GHC, native code |
+| **OCaml** | Expressions, imperative elements | Functional, modules, object layer | Immutability by default, `ref` | Domains (OCaml 5), effects | Static, Hindley–Milner inference | Bytecode and native compiler |
+| **Lisp / Scheme** | Mixed | Functional, macros; CLOS (Common Lisp) | Mutability available | Implementation-dependent | Dynamic (in CL — optional declarations) | Interpreter and compiler |
+| **Erlang/Elixir** | Expressions, pattern matching | Functional | Immutable values, process-local state | Lightweight processes, asynchronous messages | Dynamic at its core; Elixir is developing analysis | BEAM |
+| **Go** | Imperative | Procedural, interfaces and methods | Mutation, shared memory or channels | Goroutines, channels | Static, structural interfaces | AOT + runtime |
+| **Rust** | Imperative + expressions | Procedural, functional elements, traits, generic | Ownership and borrowing | Threads, channels, atomics, async | Static, nominal, local inference | rustc + LLVM |
+| **Clojure** | Functional transformations | Functional | Persistent values, atoms, refs, agents | JVM concurrency, STM | Dynamic, optional spec | JVM |
+| **SQL** | Declarative | — (relational queries) | Queries read, statements modify | Planning and parallelism are up to the DBMS | Typed, dialect-dependent | DBMS planner and executor |
+| **Prolog** | Relations + operational search | Logic | Logic bindings, practical effects | Usually sequential search | Usually dynamic | Implementation-dependent |
+| **Python** | Mixed | Procedural, OOP, functional elements | Mutable and immutable values | Threads, processes, async | Dynamic, optional analysis | CPython: bytecode |
+| **JavaScript** | Mixed | OOP (prototypes), functional elements | Mutable objects, closures | Event loop, promises, async/await, workers | Dynamic | JIT engines (V8, etc.) |
+| **TypeScript** | Mixed | OOP, functional | State and effects of JS | Events, promises, workers | Static structural, gradual features | JS generation + JS engine |
+| **Ruby** | Imperative + functional idioms | OOP, blocks, modules | Mutable objects | Threads, fibers, processes | Dynamic, Sorbet/RBS | Interpreter, VM, JIT |
+| **APL / J** | Expressions over arrays | Array-oriented, tacit | Array values | Implementation-dependent | Dynamic | Interpreter |
+| **Forth** | Explicit stack operations | Concatenative | Stack, memory, I/O | Implementation-dependent | Usually no static checking | Threaded code, native compilation, interpretation |
+
+
+---
+
+
+## 7. Key takeaways
+
+
+- A paradigm is a region on a map, not a mutually exclusive label. One language supports several styles.
+- Imperative/declarative, FP/OOP, actor/CSP, typing, and implementation are **different questions**.
+- For types, it is more important to ask not "which system is better" but "what guarantees are given, at which boundaries, under what assumptions, and at what cost".
+- **Functional Core / Imperative Shell** (Gary Bernhardt): business logic in a pure core, I/O and coordination at the boundaries.
+- No paradigm by itself guarantees readability, performance, testability, and maintainability.
+
+
+## 8. Brief timeline
+
+
+| Year | Event |
+|---|---|
+| 1930s | Lambda calculus (Church) |
+| 1936 | Turing machine |
+| 1957 | Fortran |
+| 1958 | Lisp |
+| 1960 | ALGOL 60 |
+| 1962 | APL (Iverson's book) |
+| 1967 | Simula 67 |
+| 1968 | Dijkstra: "Go To Statement Considered Harmful" |
+| 1970 | Pascal; the relational model (Codd); Forth around the same time |
+| 1972 | Prolog, Smalltalk-72, C |
+| 1973 | The actor model; ML |
+| 1974 | SEQUEL (predecessor of SQL) |
+| 1975 | Scheme |
+| 1977–1978 | Backus's lecture on the von Neumann style (1977, published 1978); CSP (1978); Milner's polymorphic type inference (1978) |
+| 1983–1984 | C++ gets its name; PostScript |
+| 1986 | Erlang |
+| 1989 | Hughes: "Why Functional Programming Matters" |
+| 1990 | Haskell 1.0 |
+| 1991 | Python |
+| 1995 | Java; JavaScript; Ruby |
+| 1996 | OCaml |
+| 1997 | Aspect-oriented programming (Kiczales et al.) |
+| 2001–2003 | Publications on Joy; Factor; Scala |
+| 2006 | Gradual typing (Siek, Taha) |
+| 2007 | Clojure |
+| 2009–2010 | Go; Rust announced |
+| 2011 | Elixir; Kotlin (announced) |
+| 2012 | TypeScript |
+| 2014 | Swift |
+| 2015 | Rust 1.0 |
+| since 2024 | Incremental type analysis in the Elixir compiler |
+
+
+Labels such as "the first functional language" or "the invention of OOP" oversimplify history: it is worth remembering earlier experiments and later refinements.
+
+
+## 9. Further reading
+
+
+**Books and papers**
+- Van Roy, Haridi — *Concepts, Techniques, and Models of Computer Programming*; Van Roy — "Programming Paradigms for Dummies"
+- Floyd — "The Paradigms of Programming" (1978)
+- Abelson, Sussman — *Structure and Interpretation of Computer Programs*
+- Backus — "Can Programming Be Liberated from the von Neumann Style?" (1978)
+- Hughes — "Why Functional Programming Matters" (1989)
+- Hickey — "Simple Made Easy" (2011)
+- Pike — "Concurrency Is Not Parallelism"
+- Nystrom — "What Color is Your Function?"
+- Pierce — *Types and Programming Languages*
+- Siek, Taha — *Gradual Typing for Functional Languages*
+- Bracha — "Pluggable Types" (2004)
+- Takikawa et al. — "Is Sound Gradual Typing Dead?" (2016)
+- Amin, Tate — "Java and Scala's Type Systems are Unsound" (2016)
+
+
+**Resources**
+- Rust Compiler Development Guide
+- concatenative.org
+
+
+---
+
+
+# Part II. Type Discipline: A Detailed Analysis
+
+
+## Map of the seven axes
+
 
 ```mermaid
-flowchart LR
-    SRC["Rust source"]
-    AST["AST<br/>Parsing and macro expansion"]
-    HIR["HIR<br/>High-level IR"]
-    THIR["THIR<br/>Typed high-level IR"]
-    MIR["MIR<br/>Mid-level IR"]
-    LLVM["LLVM IR"]
-    OBJ["Native object code"]
-    EXE["Linked executable or library"]
+block-beta
+    columns 8
 
-    SRC --> AST --> HIR --> THIR --> MIR --> LLVM --> OBJ --> EXE
+
+    L0[" "]
+    H1["<b>1 · Time<br/>of checking</b>"]
+    H2["<b>2 · Annotations<br/>and inference</b>"]
+    H3["<b>3 · Nominal /<br/>structural</b>"]
+    H4["<b>4 · Polymorphism</b>"]
+    H5["<b>5 · Expressiveness</b>"]
+    H6["<b>6 · Guarantees</b>"]
+    H7["<b>7 · Gradual<br/>integration</b>"]
+
+
+    L1["<b>Question</b>"]
+    Q1["When are<br/>constraints checked?"]
+    Q2["What do we write,<br/>and what is inferred?"]
+    Q3["Compatibility<br/>by name or by shape?"]
+    Q4["How does one piece of code work<br/>with different types?"]
+    Q5["What can be described<br/>with types?"]
+    Q6["What does a successful<br/>check promise?"]
+    Q7["How do types and unknown<br/>values coexist?"]
+
+
+    L2["<b>Scale</b>"]
+    V1["static ↔ dynamic"]
+    V2["everything explicit → local inference → Hindley–Milner"]
+    V3["nominal ↔ structural"]
+    V4["parametric · subtyping · ad hoc"]
+    V5["generics → ADTs → dependent types"]
+    V6["soundness · precision · coverage"]
+    V7["gradual ↔ optional"]
+
+
+    L3["<b>Examples</b>"]
+    E1["Java ↔ Python"]
+    E2["Java var, Rust, OCaml"]
+    E3["Java ↔ TypeScript, Go"]
+    E4["Java generics, Haskell type classes"]
+    E5["Rust enum, Idris"]
+    E6["safe Rust ↔ unsafe"]
+    E7["TypeScript, mypy, Typed Racket"]
+
+
+    L4["<b>Risk</b>"]
+    R1["late errors or<br/>rejected correct programs"]
+    R2["error far from the cause"]
+    R3["accidental compatibility"]
+    R4["variance, unexpected overload choice"]
+    R5["complexity, slow checking"]
+    R6["type erasure, any, unsafe"]
+    R7["errors at boundaries"]
+
+
+    classDef lbl fill:#eceff1,color:#263238,stroke:#b0bec5
+    classDef h1 fill:#4a148c,color:#fff,stroke:#e1bee7,stroke-width:2px
+    classDef h2 fill:#002f6c,color:#fff,stroke:#bbdefb,stroke-width:2px
+    classDef h3 fill:#880e4f,color:#fff,stroke:#f8bbd0,stroke-width:2px
+    classDef h4 fill:#0d3b12,color:#fff,stroke:#c8e6c9,stroke-width:2px
+    classDef h5 fill:#7c2d00,color:#fff,stroke:#ffe0b2,stroke-width:2px
+    classDef h6 fill:#263238,color:#fff,stroke:#cfd8dc,stroke-width:2px
+    classDef h7 fill:#004d40,color:#fff,stroke:#b2dfdb,stroke-width:2px
+    classDef c1 fill:#f3e5f5,color:#000,stroke:#8e24aa
+    classDef c2 fill:#e3f2fd,color:#000,stroke:#0277bd
+    classDef c3 fill:#fce4ec,color:#000,stroke:#c2185b
+    classDef c4 fill:#e8f5e9,color:#000,stroke:#2e7d32
+    classDef c5 fill:#fff3e0,color:#000,stroke:#a33a00
+    classDef c6 fill:#eceff1,color:#000,stroke:#455a64
+    classDef c7 fill:#e0f2f1,color:#000,stroke:#00796b
+
+
+    class L0,L1,L2,L3,L4 lbl
+    class H1 h1
+    class H2 h2
+    class H3 h3
+    class H4 h4
+    class H5 h5
+    class H6 h6
+    class H7 h7
+    class Q1,V1,E1,R1 c1
+    class Q2,V2,E2,R2 c2
+    class Q3,V3,E3,R3 c3
+    class Q4,V4,E4,R4 c4
+    class Q5,V5,E5,R5 c5
+    class Q6,V6,E6,R6 c6
+    class Q7,V7,E7,R7 c7
 ```
 
-| Representation | Main role |
-|----------------|-----------|
-| **Source** | Programmer-facing Rust syntax, including macros |
-| **AST** | Syntactic structure used during parsing, expansion, and related front-end work |
-| **HIR** | A lowered high-level representation with syntactic constructs normalized |
-| **THIR** | Typed representation of bodies used during lowering toward MIR |
-| **MIR** | Explicit control-flow representation used for borrow checking, analysis, optimization, and interpretation machinery |
-| **LLVM IR** | Backend representation used by LLVM for optimization and target-specific code generation |
-| **Object code** | Machine code and metadata prepared for linking |
-
-These are **intermediate representations**, not successive versions of
-ordinary Rust source code.
-
-The diagram is intentionally simplified:
-
-- `rustc` is query-driven, not merely a sequence of complete files emitted
-  at each stage.
-- Different representations serve different analyses.
-- Compile-time evaluation uses MIR-based interpretation machinery.
-- Miri interprets MIR to detect certain classes of undefined behavior
-  during execution.
-- LLVM is the standard backend, but alternative backends exist.
-- A WebAssembly target does not follow the final native-executable steps
-  shown above.
-
-Thus Rust can involve **AOT compilation and interpretation within the same
-toolchain**, without changing its source-language type discipline or
-programming paradigms.
-
-See the [Rust Compiler Development Guide](https://rustc-dev-guide.rust-lang.org/)
-and [Miri](https://github.com/rust-lang/miri).
-
-**Implementation strategy does not determine semantics**
-    JIT compilation does not imply dynamic typing.
-    Bytecode does not imply interpretation.
-    Native compilation does not imply manual memory management.
-    Lazy evaluation does not imply interpretation.
-
-    These properties can influence implementation choices, but they answer
-    different questions.
 
 ---
 
-## Mapping Languages and Styles
 
-The following table describes typical styles and facilities, not exclusive
-classifications. The two parts share the same examples so that all six
-questions remain readable.
+## 1. Time of checking
 
-### Style, Organization, State
 
-| Language / style | A: Control and specification | B: Organization | C: State and effects |
-|------------------|------------------------------|-----------------|----------------------|
-| C | Predominantly imperative | Procedural, modular | Explicit mutation; shared state and manual resource management are common |
-| Java | Imperative with declarative APIs | Class-based OOP; functional features | Mutable and immutable objects; ordinary effectful methods |
-| Haskell | Predominantly expression-based and declarative | Functional | Pure expressions; explicit effectful computations; controlled mutation |
-| Erlang / Elixir | Functional expressions, pattern matching | Functional; process-oriented organization | Immutable values; evolving process-local state |
-| Go | Predominantly imperative | Procedural; interfaces and methods | Mutation; shared memory or channel-based coordination |
-| Rust | Imperative and expression-based styles | Procedural, functional features, traits | Ownership and borrowing constrain mutation and aliasing |
-| Clojure | Functional transformations with controlled effects | Functional | Persistent values; atoms, refs, agents, ordinary I/O |
-| SQL queries | Declarative relational specification | Query-based | Queries read database state; statements and transactions can change it |
-| Prolog | Relational specification with operational search behavior | Logic | Logical bindings; practical systems also provide effects and mutable facilities |
-| Python | Mixed | Procedural, OOP, functional features | Mutable and immutable values; ordinary effectful functions |
-| TypeScript | Mixed | OOP, functional, component-oriented styles | JavaScript state and effects; static checking layered above |
-| Ruby | Predominantly imperative with functional idioms | OOP; blocks and modules | Mutable objects; ordinary effectful methods |
-| Forth | Explicit stack transformations and control flow | Concatenative; word definitions | Stack operations, memory access, and I/O |
+> **Question:** when are type constraints checked?
 
-### Coordination, Types, Implementation
 
-| Language / style | D: Concurrency and coordination | E: Type discipline | F: Typical implementation |
-|------------------|--------------------------------|--------------------|---------------------------|
-| C | Threads, atomics, libraries; sequential programs are common | Static; largely explicit declarations | AOT native compilation |
-| Java | Threads, executors, virtual threads, reactive libraries | Static; nominal classes; inference in selected contexts | JVM bytecode with interpretation/JIT |
-| Haskell | Sequential evaluation, explicit concurrency, parallel abstractions | Static; extensive inference | GHC native compilation; interactive modes also available |
-| Erlang / Elixir | Lightweight processes and asynchronous messages | Dynamic foundations; Elixir adds evolving compiler type analysis | BEAM runtime |
-| Go | Goroutines, channels, shared-memory synchronization | Static; inferred locals; structural interface compatibility | Commonly AOT native compilation with runtime support |
-| Rust | Threads, channels, atomics, async libraries | Static; local inference; nominal types and traits | Commonly `rustc` with LLVM |
-| Clojure | JVM concurrency; atoms, STM, agents, libraries | Dynamic; optional specs and external analysis | JVM bytecode compilation and JVM execution |
-| SQL queries | Planning, scheduling, and parallelism delegated to DBMS | Typed; rules depend on SQL dialect | DBMS planning and execution machinery |
-| Prolog | Commonly sequential search; extensions support other models | Commonly dynamic/runtime-checked | Implementation-dependent compilation and interpretation |
-| Python | Threads, processes, async tasks, libraries | Dynamic; optional static analysis | Commonly CPython bytecode evaluation |
-| TypeScript | JavaScript host mechanisms: events, promises, workers | Static structural checking with gradual features and deliberate unsoundness | JavaScript emission followed by JS execution |
-| Ruby | Threads, fibers, processes, runtime-specific mechanisms | Dynamic; optional Sorbet/RBS-based tooling | Interpreter, VM, and JIT strategies vary by implementation |
-| Forth | Implementation- and application-dependent | Often little or no static type checking; stack-effect conventions | Threaded code, native compilation, and interpretation vary |
+- **Static:** before execution (compilation, a separate analyzer).
+- **Dynamic:** when operations are executed.
+- Values always have types (in dynamic languages, in the form of tags). The question is not "are there types" but "when does the check happen".
 
-**Evaluation strategy is a separate question**
-    Haskell has non-strict semantics and is commonly implemented using
-    call-by-need evaluation. That does not imply automatic parallelism.
-
-    Conversely, a strict language can provide lazy iterators or explicit
-    delayed computations without becoming globally non-strict.
-
----
-
-## Organization Models in Depth
-
-Examples in the following sections are illustrative fragments unless
-presented as complete programs. Alternative definitions are alternatives,
-not declarations intended to coexist in the same scope.
-
-### Procedural Programming
-
-**Core idea:** organize computation into procedures or functions that
-operate on data, often grouped into modules.
-
-```c
-#include <stddef.h>
-
-int sum_values(const int *values, size_t count) {
-    int total = 0;
-
-    for (size_t i = 0; i < count; ++i) {
-        total += values[i];
-    }
-
-    return total;
-}
-```
-
-The **procedure** provides the organizational boundary. The loop and
-accumulator show one possible **imperative implementation** inside it.
-
-Procedural organization does not require every procedure to mutate state,
-and it does not prevent encapsulation through modules or abstract data types.
-
-**Strengths:**
-
-- Direct decomposition into operations and subproblems
-- Clear call structure for many algorithms
-- Straightforward integration with modules and explicit data structures
-- Can support low-level control in languages designed for it
-
-**Trade-offs:**
-
-- Procedures may depend on hidden global state or effects
-- Shared representations can couple many procedures
-- Mutation and order dependence require careful reasoning
-- Data abstraction depends on the language's module and interface facilities
-
-Efficiency is not a guarantee of the paradigm. C's low-level facilities
-and implementations are one practical realization, not the definition of
-procedural programming.
-
-**Historical connection:** structured programming promoted disciplined
-control flow through sequence, selection, and iteration, together with
-decomposition. Dijkstra's 1968 letter was an influential intervention in
-that movement, not its sole origin.
-
-**Languages:** C, Pascal, Fortran, BASIC; procedural styles also appear in
-most multi-paradigm languages.
-
-→ [Edsger Dijkstra](../../../authors/edsger-dijkstra.md) ·
-[Go To Considered Harmful](../../../works/papers/dijkstra-1968-goto.md)
-
----
-
-### Object-Oriented Programming
-
-**Core idea:** organize programs around objects that expose behavior
-through methods or messages, often encapsulating state and representation.
-
-Objects may be mutable or immutable. Classes and inheritance are common,
-but prototype-based languages demonstrate that they are not the only
-basis for object-oriented organization.
-
-> **Deep dive:** For encapsulation, inheritance, polymorphism, and design
-> principles, see [OOP & Design](../../design/index.md).
-
-#### Two Historical Emphases
-
-Two influential emphases help explain OOP's development. They overlap;
-they are not mutually exclusive definitions.
-
-##### Kay and Smalltalk: Messaging and Late Binding
-
-Alan Kay emphasized communication, encapsulated state, and late binding:
-
-> "OOP to me means only messaging, local retention and protection
-> and hiding of state-process, and extreme late-binding of all things."
-
-See the [2003 correspondence containing this explanation](https://www.purl.org/stefan_ram/pub/doc_kay_oop_en).
-
-This emphasis highlights:
-
-- interacting entities rather than passive records;
-- behavior selected by the receiver;
-- encapsulation of internal representation;
-- late binding that allows implementations to vary.
-
-Smalltalk also has classes, inheritance, and shared object references.
-Its message sends are not a guarantee of actor-like isolation.
-
-Erlang processes and microservices provide useful **analogies** for
-independent entities communicating through messages, but should not be
-treated as identical realizations of Smalltalk's object model.
-
-##### Simula: Modeling, Classes, and Inheritance
-
-Dahl and Nygaard's Simula developed objects and classes in the context
-of modeling and simulation.
-
-Important contributions include:
-
-- classes representing related entities;
-- object instances with state and behavior;
-- inheritance and class specialization;
-- virtual procedures supporting runtime variation.
-
-This tradition strongly influenced C++, Java, and C#.
-
-```java
-// Animal.java
-public class Animal {
-    private final String name;
-
-    public Animal(String name) {
-        this.name = name;
-    }
-
-    public String name() {
-        return name;
-    }
-
-    public String speak() {
-        return "...";
-    }
-}
-```
-
-```java
-// Dog.java
-public class Dog extends Animal {
-    public Dog(String name) {
-        super(name);
-    }
-
-    @Override
-    public String speak() {
-        return "Woof!";
-    }
-}
-```
-
-##### Comparing the Emphases
-
-| Concern | Messaging-oriented emphasis | Classification-oriented emphasis |
-|---------|-----------------------------|---------------------------------|
-| Main design question | How do entities collaborate through protocols? | How are related entities modeled and specialized? |
-| Prominent mechanisms | Message sends, receiver-selected behavior, late binding | Classes, inheritance, virtual methods |
-| Typical focus | Behavioral boundaries and collaboration | Domain modeling and subtype relationships |
-| Shared ground | Encapsulation, objects, polymorphism | Encapsulation, objects, polymorphism |
-
-A dynamically dispatched method call and a message send are not necessarily
-opposing mechanisms; terminology and semantics differ between languages.
-
-#### Classes Are Not the Only Object Model
-
-Prototype-based OOP, associated with Self and JavaScript, organizes reuse
-through objects and delegation rather than requiring class-based
-instantiation as the foundational mechanism.
-
-JavaScript's modern `class` syntax operates within its prototype-based
-object model.
-
-#### OOP Does Not Require Mutable Imperative Methods
-
-An object can encapsulate a collection and expose a calculation without
-mutating it:
-
-```java
-import java.math.BigDecimal;
-import java.util.List;
-
-record Order(BigDecimal price) {}
-
-final class OrderBook {
-    private final List<Order> orders;
-
-    OrderBook(List<Order> orders) {
-        this.orders = List.copyOf(orders);
-    }
-
-    BigDecimal totalAbove(BigDecimal threshold) {
-        return orders.stream()
-            .map(Order::price)
-            .filter(price -> price.compareTo(threshold) > 0)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-}
-```
-
-This combines object-oriented organization, immutable stored data, and
-a transformation pipeline.
-
-**Strengths:**
-
-- Encapsulation can protect invariants and hide representation
-- Interfaces and polymorphism support substitution and extension
-- Objects can model domain entities, resources, or collaborating services
-
-**Trade-offs:**
-
-- Inheritance can introduce fragile dependencies
-- Shared mutable object graphs complicate reasoning and concurrency
-- Over-modeling can create unnecessary classes and indirection
-- Object boundaries do not automatically produce good modularity
-
-**Languages:** Simula, Smalltalk, Self, C++, Java, C#, Python, Ruby,
-JavaScript, Kotlin.
-
-→ [Alan Kay](../../../authors/alan-kay.md) ·
-[Ole-Johan Dahl](../../../authors/ole-johan-dahl.md) ·
-[Smalltalk](../../../languages/smalltalk/index.md) ·
-[Simula](../../../languages/simula/index.md)
-
----
-
-### Functional Programming
-
-**Core idea:** emphasize functions as values, expression-based
-transformations, and composition.
-
-**Pure functional programming** additionally restricts observable effects
-in ordinary function evaluation. Functional programming more broadly can
-coexist with mutation, exceptions, and I/O.
-
-```haskell
-total :: Integer
-total = sum [0..9]
-
--- Alternative expression:
--- total = foldr (+) 0 [0..9]
-```
-
-#### Core Concepts
-
-**First-class and higher-order functions**
-
-Functions can be stored, passed as arguments, and returned as results.
-
-Operations such as `map`, `filter`, and folds express recurring patterns
-without repeating traversal mechanics.
-
-**Pure functions and referential transparency**
-
-A pure computation has no observable side effects and depends only on
-its inputs.
-
-Referential transparency allows an expression to be replaced by an
-equivalent value or expression without changing observable behavior,
-subject to the language's semantics.
-
-This makes local reasoning, testing, caching, and some optimizations easier.
-
-**Immutable and persistent data**
-
-Immutable values are not modified after creation. Persistent data structures
-allow old and new versions to coexist, often sharing unchanged structure
-rather than copying everything.
-
-Immutability prevents races caused by in-place updates to those values.
-It does not remove every coordination or consistency problem.
-
-**Algebraic data types and pattern matching**
-
-These are especially prominent in statically typed functional languages,
-though not exclusive to FP:
-
-```haskell
-data Shape
-    = Circle Double
-    | Rectangle Double Double
-
-area :: Shape -> Double
-area (Circle radius) = pi * radius * radius
-area (Rectangle width height) = width * height
-```
-
-#### FP Across the Six Questions
-
-FP spans several dimensions:
-
-- **Organization:** composition of functions and transformations.
-- **Control:** often expression-based and relatively declarative.
-- **State and effects:** frequently emphasizes immutable data and explicit
-  handling of effects.
-- **Types:** may be static, dynamic, or gradually checked.
-- **Coordination:** may use sequential execution, actors, STM, or other models.
-- **Implementation:** may use native compilation, bytecode, interpretation,
-  or JIT compilation.
-
-Haskell, OCaml, Scheme, and Clojure are therefore not interchangeable
-examples of one fixed computational package.
-
-#### Historical Connections
-
-```mermaid
-flowchart LR
-    Church["Lambda Calculus<br/>Church, 1930s"]
-    Lisp["Lisp<br/>1958"]
-    Scheme["Scheme<br/>1975"]
-    ML["ML<br/>Early 1970s"]
-    Haskell["Haskell<br/>1990"]
-    OCaml["OCaml<br/>1996"]
-    Clojure["Clojure<br/>2007"]
-
-    Church -.-> Lisp
-    Church -.-> ML
-    Lisp --> Scheme
-    Lisp --> Clojure
-    ML --> Haskell
-    ML --> OCaml
-```
-
-Solid arrows indicate broad language-family or design influence.
-Dashed arrows indicate theoretical connections; they are not claims of
-exclusive ancestry.
-
-Other influential works include Backus's 1978 argument against the
-von Neumann style and Hughes's explanation of how higher-order functions
-and lazy evaluation support modularity.
-
-**Strengths:**
-
-- Pure transformations support local reasoning
-- Function composition provides reusable abstraction
-- Immutable data simplifies some sharing and concurrency problems
-- Explicit inputs and outputs often make tests easier to construct
-
-**Trade-offs:**
-
-- Effect management introduces additional abstractions
-- Allocation and persistent structures have workload-dependent costs
-- Laziness can complicate performance and space reasoning
-- Pure code is not automatically terminating, efficient, or correct
-- Parallel execution still depends on task independence, granularity,
-  scheduling, and runtime support
-
-**Languages:** Lisp, Scheme, ML, Haskell, OCaml, Erlang, Clojure, F#,
-Scala, Elixir.
-
-→ [Alonzo Church](../../../authors/alonzo-church.md) ·
-[John McCarthy](../../../authors/john-mccarthy.md) ·
-[John Backus](../../../authors/john-backus.md) ·
-[Functional Programming topic](../functional/index.md)
-
----
-
-### Logic Programming
-
-**Core idea:** describe relationships using predicates, facts, and rules;
-ask queries whose solutions satisfy those relationships.
-
-#### Facts, Rules, and Queries
-
-```prolog
-% Facts
-parent(tom, bob).
-parent(tom, liz).
-parent(bob, ann).
-
-% Rule
-grandparent(X, Z) :-
-    parent(X, Y),
-    parent(Y, Z).
-
-% Query:
-% ?- grandparent(tom, Who).
-% Who = ann.
-```
-
-Logical variables participate in substitutions and unification rather
-than ordinary assignment to mutable storage.
-
-#### Declarative and Operational Readings
-
-A logic program has both:
-
-- a **declarative reading**: which relationships hold;
-- an **operational reading**: how an implementation searches for answers.
-
-In Prolog, execution commonly uses unification and depth-first search
-with backtracking. Clause order and goal order can affect performance,
-the order of answers, and termination.
-
-Practical Prolog also includes control constructs, `cut`, I/O, and
-facilities with effects. Negation as failure should not be confused
-with unrestricted classical logical negation.
-
-Logic programming in general is broader than Prolog's search mechanism.
-Datalog systems, for example, often evaluate rules by computing a
-fixed point rather than using Prolog-style depth-first backtracking.
-
-#### Constraint Logic Programming
-
-Constraint logic programming combines relational descriptions with
-specialized constraint solvers.
-
-For Sudoku, a model can state:
-
-- cells contain values from a finite domain;
-- rows, columns, and boxes contain distinct values;
-- given cells have fixed values.
-
-A finite-domain solver propagates constraints and performs search when
-necessary. The programmer still chooses a model and may select search
-strategies; declarative specification does not make operational concerns
-disappear.
-
-#### Modern Connections
-
-- **Databases:** relational algebra and logic underpin important parts
-  of query languages and database theory.
-- **Type inference:** many type systems formulate inference as constraint
-  generation and solving.
-- **Rule engines:** policies and business rules can be expressed through
-  facts and inference.
-- **Datalog:** used in static analysis, authorization, and data processing.
-- **Constraint solvers:** used in scheduling, configuration, verification,
-  and combinatorial search.
-
-SQL optimization searches for an execution plan; that is different from
-Prolog searching for substitutions that answer a query.
-
-**Languages and systems:** Prolog, Datalog, miniKanren, core.logic,
-constraint logic programming systems.
-
----
-
-### Applicative vs Concatenative Style
-
-This distinction concerns **application and composition**. It crosses
-the boundaries between functional, procedural, and other styles.
-
-#### Applicative Style
-
-In applicative notation, a function is applied to explicit arguments:
-
-```text
-f(x)
-f x
-f(g(x))
-```
-
-Arguments can be literals, expressions, or named values. They do not have
-to be named parameters in the calling code.
 
 ```python
-from functools import reduce
-from operator import add
-
-def double(value):
-    return value * 2
-
-def positive(value):
-    return value > 0
-
-numbers = [1, -2, 3, -4, 5]
-
-result = reduce(
-    add,
-    filter(positive, map(double, numbers)),
-    0,
-)
+def f(x): return x + 1
+f("a")            # TypeError — only when the call is executed
 ```
 
-Composition may be expressed through nesting, intermediate bindings,
-higher-order combinators, or explicit composition operators.
 
-**Applicative style ≠ applicative-order evaluation**
-    Applicative-order refers to an evaluation strategy in which arguments
-    are evaluated before function application.
-
-    A language can use application-based notation without using that
-    strategy. Haskell is the prominent example: function application is
-    fundamental, but its semantics are non-strict.
-
-    This terminology is also separate from Haskell's `Applicative`
-    type class.
-
-#### Concatenative Style
-
-In concatenative programming, concatenating program fragments expresses
-their composition.
-
-A common model interprets fragments as transformations of a stack:
-
-```forth
-\ Forth: compute (3 + 4) * 2
-
-3 4 + 2 *
+```java
+int f(int x) { return x + 1; }
+f("a");           // compilation error
 ```
 
-The sequence pushes `3` and `4`, adds them, pushes `2`, and multiplies,
-leaving `14`.
 
-```factor
-! Factor: transform, filter, and sum.
+| | Pros | Cons |
+|---|---|---|
+| **Static** | Early errors, documentation, IDE support, optimizations | Rejects some correct programs, more formalities |
+| **Dynamic** | Flexibility, quick prototyping, REPL, metaprogramming | Errors show up at run time |
 
-USING: kernel math math.order sequences ;
 
-: double ( n -- n ) 2 * ;
-: positive? ( n -- ? ) 0 > ;
+**Subtleties**
+- Static languages also check at run time: casts, array bounds, `null`.
+- Dynamic languages get static analysis (linters, mypy, Sorbet).
+- Being static does not mean being compiled: there are statically typed interpreted languages and dynamic compiled ones.
 
-{ 1 -2 3 -4 5 }
-[ double ] map
-[ positive? ] filter
-0 [ + ] reduce
-```
-
-Stack effects describe the input and output shape of words:
-
-```text
-+       ( a b -- sum )
-double  ( n -- n )
-```
-
-The important semantic idea is composition by concatenation.
-An implicit stack is a common realization, not a reason to equate every
-stack-based execution system with a concatenative source language.
-
-#### The Core Contrast
-
-| Concern | Applicative style | Concatenative style |
-|---------|-------------------|---------------------|
-| Basic expression | Apply a function to arguments | Compose program fragments by juxtaposition |
-| Example | `f(g(h(x)))` | `h g f` |
-| Argument plumbing | Explicit operands, nesting, bindings | Often implicit stack or data context |
-| Reading challenge | Track nested dependencies and bindings | Track stack effects and transformations |
-| Composition | Explicit operators or language constructs | Concatenation is the central operation |
-
-For compatible fragments, composition is associative:
-
-```text
-(f g) h = f (g h)
-```
-
-This permits **regrouping while preserving order**. It does not permit
-arbitrary reordering:
-
-```text
-f g ≠ g f   in general
-```
-
-Associativity is not unique to concatenative programming; it is also a
-property of ordinary function composition.
-
-#### Related, Not Identical: Stack-Based and Point-Free
-
-- **Concatenative** describes how program composition corresponds to
-  concatenation.
-- **Stack-based** describes an operand or execution model.
-- **Point-free**, or **tacit**, describes expressions that omit explicit
-  mention of their arguments.
-
-These ideas frequently occur together, but are not synonyms.
-
-In Haskell:
-
-```haskell
-double :: Integer -> Integer
-double value = value * 2
-
-positive :: Integer -> Bool
-positive value = value > 0
-
-process :: [Integer] -> [Integer]
-process = filter positive . map double
-
--- Alternative, with an explicit argument:
--- process values = filter positive (map double values)
-```
-
-Here `(f . g) x = f (g x)`. The composition is written right-to-left,
-unlike the usual left-to-right execution of Forth words.
-
-#### Practical Uses
-
-| Area | Examples and qualifications |
-|------|-----------------------------|
-| Embedded systems and firmware | Forth implementations can be small and suitable for bare-metal environments |
-| Interactive development | Forth and Factor support incremental definition and testing of words |
-| Page description | PostScript is a stack-based programming language used in publishing and printing |
-| Language research | Joy explores concatenative combinators and equational reasoning |
-| Blockchain scripting | Bitcoin Script uses a constrained stack-based execution model |
-| Pipeline-oriented thinking | Unix pipes provide a useful analogy for composition through an implicit stream |
-
-Forth implementations commonly use both a data stack and a return stack.
-They do not universally lack a call-return mechanism, heap allocation,
-or operating-system integration.
-
-PostScript is not implemented by every printer. PDF content streams use
-postfix operators for page description, but should not simply be treated
-as full PostScript programs.
-
-Forth's extensibility also makes parsing subtler than "split on whitespace":
-words can control interpretation and consume additional input.
-
-**Unix pipes as an analogy**
-    `grep pattern file | sort | uniq -c` composes stream processors without
-    named intermediate files.
-
-    This resembles concatenative dataflow, but operating-system pipes,
-    processes, and shell syntax have their own semantics.
-
-#### Concatenative Resources
-
-- [concatenative.org](https://concatenative.org/) — language surveys,
-  explanations, and links to research
-- [Factor](https://factorcode.org/) — a practical concatenative language
-- [Forth](../../../languages/forth/index.md) — historical and practical context
-- [Forth standard](https://forth-standard.org/) — language specification
 
 ---
 
-## Execution Models in Depth
 
-Concurrency models influence both program structure and execution.
-A functional or object-oriented program can use actors, channels,
-shared-memory synchronization, or combinations of them.
+## 2. Annotations and type inference
 
-The actor model and CSP are influential theoretical foundations.
-Modern libraries and languages adapt them rather than necessarily
-implementing the original models without modification.
 
-### Actor Model
+> **Question:** how much about types does the programmer write, and how much does the compiler reconstruct?
 
-The actor model was introduced by Carl Hewitt, Peter Bishop, and
-Richard Steiger in 1973.
 
-An actor responds to a message by potentially:
+This is the "verbosity ↔ inference" axis. It has nothing to do with being static: with inference, types remain static; they are just not written explicitly.
 
-- sending messages to other actors;
-- creating new actors;
-- determining behavior for subsequent messages.
 
-Communication is asynchronous. Actor identity provides a destination
-for messages.
+| Level | What is written | Examples |
+|---|---|---|
+| Everything explicit | Types of variables, parameters, results | C, Java before 10 |
+| Local inference | Types of local variables are inferred, signatures are written | Java `var`, Go `:=`, Rust |
+| Extended (Hindley–Milner) | Almost nothing, function types are inferred too | OCaml, Haskell, SML |
 
-Practical actor systems commonly provide private state and serialized
-message handling. Exact scheduling, delivery, ordering, mailbox, and
-failure semantics depend on the implementation.
 
-```erlang
-%% counter.erl
--module(counter).
--export([start/0, increment/1, get/1]).
-
-start() ->
-    spawn(fun() -> loop(0) end).
-
-increment(Pid) ->
-    Pid ! increment,
-    ok.
-
-get(Pid) ->
-    Ref = make_ref(),
-    Pid ! {get, self(), Ref},
-    receive
-        {count, Ref, N} -> {ok, N}
-    after 1000 ->
-        {error, timeout}
-    end.
-
-loop(N) ->
-    receive
-        increment ->
-            loop(N + 1);
-        {get, From, Ref} ->
-            From ! {count, Ref, N},
-            loop(N)
-    end.
+```java
+var names = new ArrayList<String>();   // Java: the type is taken from the right-hand side
 ```
 
-The reference correlates a response with a request. The timeout prevents
-an indefinite wait, but this is still an introductory example rather than
-a complete failure-handling protocol. Production Erlang commonly uses OTP
-behaviors such as `gen_server`.
 
-"No shared mutable state" is a useful actor-model discipline. An actor
-library in a language with ordinary shared objects may not enforce it
-automatically.
+```rust
+fn total() -> u32 {
+    let mut v = Vec::new();   // element type is not yet known
+    v.push(5u32);             // inferred: Vec<u32>
+    v.iter().sum()
+}
+```
 
-### CSP — Communicating Sequential Processes
 
-Tony Hoare introduced CSP in 1978 and developed it further as a process
-algebra.
+```haskell
+add x y = x + y   -- GHC will infer: Num a => a -> a -> a
+```
 
-Its central ideas include:
 
-- independently described processes;
-- communication and synchronization through shared events;
-- synchronous rendezvous-style interaction in the classical model.
+**Subtleties**
+- Local inference in Java and Rust differs. Java looks only at the initializer, while Rust takes the variable's later use into account.
+- Hindley–Milner coexists poorly with subtyping and overloading, which is why inference in OOP languages is usually local.
+- Top-level signatures are customarily written even in Haskell: this serves as documentation and gives clearer errors.
 
-Modern CSP-inspired systems often expose channels directly.
+
+---
+
+
+## 3. Nominal and structural compatibility
+
+
+> **Question:** does a type fit by a declared relationship or by the composition of its members?
+
+
+```java
+// Java — nominal
+interface Drawable { void draw(); }
+class Circle { public void draw() {} }
+Drawable d = new Circle();          // error: no implements
+```
+
+
+```typescript
+// TypeScript — structural
+interface Drawable { draw(): void }
+class Circle { draw() {} }
+const d: Drawable = new Circle();   // OK
+```
+
 
 ```go
-package main
-
-import "fmt"
-
-func producer(ch chan<- int) {
-    for i := 0; i < 10; i++ {
-        ch <- i
-    }
-    close(ch)
-}
-
-func main() {
-    ch := make(chan int)
-
-    go producer(ch)
-
-    for value := range ch {
-        fmt.Println(value)
-    }
-}
+// Go — interfaces are structural
+type Drawer interface { Draw() }
+type Circle struct{}
+func (Circle) Draw() {}
+var d Drawer = Circle{}             // OK
 ```
 
-Go's unbuffered channel coordinates a send with a corresponding receive.
-Buffered channels decouple them up to their capacity.
 
-Go channels are first-class values, but that is a property of Go's
-facilities, not a universal definition of classical CSP. Go also supports
-shared memory and locks, so it is more accurate to call its channel-based
-concurrency **CSP-inspired**.
+| | Pros | Cons |
+|---|---|---|
+| **Nominal** | Explicit intent, `Meters` ≠ `Feet` | Must be declared in advance, hard to adapt foreign types |
+| **Structural** | Flexibility, loose coupling | Accidental compatibility |
 
-### Comparison
 
-| Concern | Actor-oriented systems | CSP-inspired channel systems |
-|---------|------------------------|------------------------------|
-| Communication endpoint | Actor identity or address | Channel or shared communication event |
-| Typical interaction | Asynchronous message sending | Rendezvous or buffered channel operations |
-| State organization | Commonly actor-local | Commonly local to sequential processes/tasks |
-| Synchronization | Often expressed through message protocols | Often directly tied to communication |
-| Practical examples | Erlang/Elixir processes, Akka actors | Go channels, occam, core.async |
-| Caveat | Delivery and isolation guarantees vary | Modern channel systems differ from classical CSP |
+**Subtleties**
+- Pure systems are rare. Go's interfaces are structural, while `type UserID int` is nominal. TypeScript has "branding": `string & { __brand: 'UserId' }`.
+- Rust traits are nominal (an explicit `impl` is needed). Python has both options: ABCs and `typing.Protocol`.
 
-Neither model automatically solves distributed-system failures,
-deadlocks, overload, or application-level protocol correctness.
-
-→ [Tony Hoare](../../../authors/tony-hoare.md) ·
-[Joe Armstrong](../../../authors/joe-armstrong.md) ·
-[Concurrency topic](../concurrency/index.md)
 
 ---
 
-## Declarative Techniques and DSLs
 
-Declarative thinking appears in many domains. Some of these approaches are
-also described as paradigms in their own right; here the focus is on the
-abstractions they provide.
+## 4. Polymorphism
 
-```sql
--- Specify a relational result; the DBMS chooses an execution plan.
-SELECT name, age
-FROM users
-WHERE age > 18
-ORDER BY name;
+
+> **Question:** how does one piece of code work with values of different types?
+
+
+| Kind | Essence | Examples |
+|---|---|---|
+| **Parametric** | One piece of code for any type `T`, behavior does not depend on `T` | Java generics, `fn id<T>`, `forall a.` in Haskell |
+| **Subtyping** | A value of a subtype can be used where a supertype is expected | Inheritance, Java interfaces |
+| **Ad hoc** | Different behavior for different types | Overloading, type classes (Haskell), traits (Rust) |
+
+
+```haskell
+class Shape a where
+  area :: a -> Double            -- ad hoc: its own implementation for each type
 ```
 
-```html
-<!-- Describe document structure; rendering depends on browser and styles. -->
-<h1>Hello, World!</h1>
-<p>This is a paragraph.</p>
+
+```rust
+fn largest<T: PartialOrd>(xs: &[T]) -> &T { /* parametric + a bound */ }
 ```
 
-| Technique | Domain | Declarative element |
-|-----------|--------|---------------------|
-| SQL queries | Data access | Relations, filtering, grouping, projection |
-| HTML / CSS | Documents and presentation | Structure, semantics, style constraints |
-| Regular expressions | Text matching | Patterns describing accepted text |
-| Build systems | Dependency management | Targets and dependency relationships |
-| Infrastructure as code | Provisioning | Desired resources and configuration |
-| Constraint programming | Search and optimization | Variables, domains, constraints |
-| Reactive/dataflow systems | Propagation | Dependencies and stream transformations |
-| Framework metadata | Configuration | Declared behavior attached to program elements |
 
-Real systems often mix styles:
+**Variance.** If `Cat <: Animal`, what is the relationship between `List<Cat>` and `List<Animal>`?
+- *Covariance* (reading) is safe for immutable collections.
+- *Contravariance* (writing) is needed for function arguments.
+- *Invariance* — safe by default for mutable containers.
 
-- Makefiles combine dependency declarations with imperative recipes.
-- Gradle DSLs can execute arbitrary configuration logic.
-- Infrastructure tools combine desired-state descriptions with procedural
-  providers and lifecycle operations.
-- SQL includes state-changing statements and dialect-specific procedural
-  extensions.
 
-**Annotations are a mechanism**
-    Annotations can encode declarative configuration, but do not themselves
-    define a paradigm.
+```java
+Object[] a = new String[1];
+a[0] = 42;                     // ArrayStoreException: arrays in Java are covariant
+List<Object> l = new ArrayList<String>();   // error: generics are invariant
+List<? extends Object> w = new ArrayList<String>();   // wildcard: a covariant view
+```
 
-    In Spring, `@Transactional` and `@Cacheable` often work through
-    interceptors and proxies. `@RestController` supplies metadata for web
-    framework registration and request handling; it is not simply the
-    same AOP mechanism.
 
-    Implementations may inspect metadata, register handlers, create proxies,
-    instrument code, or perform ahead-of-time processing.
+**Subtleties**
+- Subtyping and ad hoc polymorphism make type inference worse and complicate overload resolution.
+- Java's generics erasure and Rust/C++ monomorphization are different implementation strategies for the same kind of polymorphism.
+- Type classes and traits select an implementation by type statically (or through an explicit trait object), while virtual methods do so dynamically by value.
 
-**Aspect-oriented programming** focuses on modularizing cross-cutting
-concerns such as tracing, security, and transactions. It is often described
-as a paradigm or programming approach in its own right. In this map it
-primarily connects to organization, modularity, and implementation mechanisms.
-
-→ [Build Systems](../../tools/build-systems/index.md)
 
 ---
 
-## Type Discipline in Practice
 
-Type discipline affects API design, refactoring, abstraction, and tooling,
-but it should not be mistaken for either a paradigm or an implementation
-strategy.
+## 5. Expressiveness
 
-Practical examples:
 
-- **Java:** nominal interfaces and classes support object-oriented API
-  boundaries; local inference reduces some declaration overhead.
-- **Python:** optional analysis can improve a dynamic codebase incrementally,
-  but annotations are not normally runtime contracts.
-- **Haskell:** inference and algebraic data types support functional
-  modeling; types also distinguish effectful computations.
-- **Go:** structural interface satisfaction supports implementation
-  independence without explicit interface declarations on each type.
-- **Rust:** ownership and borrowing contribute to memory and concurrency
-  safety in safe code; they do not establish application correctness.
-- **TypeScript:** structural checking improves JavaScript tooling and
-  catches many errors, while intentionally allowing some unsound cases.
-- **Elixir:** compiler analysis extracts information from existing code,
-  with capabilities and guarantees tied to release-specific development.
+> **Question:** which properties of a program can be written down with types and made checkable by the compiler?
 
-Some useful engineering conclusions:
-
-- Static analysis moves certain errors earlier, but does not replace tests.
-- Dynamic typing does not necessarily mean high annotation overhead would
-  otherwise be unavoidable; static inference can also reduce annotations.
-- Structural compatibility helps ad hoc interoperability but can admit
-  unintended matches between similarly shaped concepts.
-- Nominal identity can distinguish domain concepts with similar
-  representations, at the cost of more explicit declarations.
-- Unknown or dynamic values require a clear boundary policy:
-  validation, runtime checks, narrowing, trusted declarations, or acceptance
-  of reduced guarantees.
-- Type checking and code generation are separate activities, even when a
-  single compiler performs both.
-
-The most useful question is not "which type system wins?" but:
-
-> Which guarantees does this system provide, at which boundaries, under
-> which assumptions, and at what cost?
-
----
-
-## The Pragmatic View
-
-Modern software combines models at different levels.
-
-One useful pattern is **Functional Core / Imperative Shell**, associated
-with Gary Bernhardt:
-
-- Put business transformations in a largely pure core.
-- Keep I/O and coordination at explicit boundaries.
-- Pass data into the core and interpret its results at the edges.
-
-Objects can organize the core or shell. SQL can describe data queries.
-Actors can manage ongoing processes. Static or dynamic checking can support
-any of these choices.
-
-These additional choices are compatible with the pattern; they are not
-all part of its definition.
-
-### One Task, Several Perspectives
-
-Assume non-null prices, a common numeric interpretation, and an empty-input
-result of zero.
-
-```text
-Task: select orders whose price exceeds a threshold, then sum their prices.
-
-Procedural:
-    Call total_above(orders, threshold); use a loop inside the procedure.
-
-Object-oriented:
-    Ask an OrderBook for totalAbove(threshold).
-
-Functional:
-    Map orders to prices, filter, then fold with addition.
-
-Logic:
-    Define a relation connecting orders, a threshold, and the resulting total.
-
-Concatenative:
-    Compose price extraction, threshold filtering, and summation.
-
-SQL:
-    SELECT COALESCE(SUM(price), 0)
-    FROM orders
-    WHERE price > :threshold;
-```
-
-A concrete concatenative-style Factor expression is:
-
-```factor
-USING: assocs kernel math math.order sequences ;
-
-! orders is a sequence of associations containing a "price" entry.
-! Illustrative fixed threshold: 20.
-
-orders
-[ "price" of ] map
-[ 20 > ] filter
-0 [ + ] reduce
-```
-
-Under the stated assumptions, these approaches can express the same result.
-They differ in abstraction boundaries, operational control, and how
-dependencies and effects are exposed.
-
-No paradigm automatically guarantees readability, performance, testability,
-or maintainability. The benefit depends on how well the chosen model fits
-the problem and how consistently it is used.
-
-→ [Gary Bernhardt — Boundaries](../../../authors/gary-bernhardt.md) ·
-[Rich Hickey — Simple Made Easy](../../../authors/rich-hickey.md)
-
----
-
-## Historical Evolution
-
-Programming ideas developed through multiple intersecting histories:
-mathematical foundations, language design, implementation techniques,
-and practical constraints.
-
-The diagram is selective. Solid arrows show broad historical or language-family
-influence; dashed arrows show theoretical connections. Neither implies
-exclusive ancestry.
 
 ```mermaid
 flowchart LR
-    subgraph Foundations ["Foundations"]
-        Lambda["Lambda Calculus<br/>Church, 1930s"]
-        Turing["Turing Machine<br/>1936"]
-        Logic["Formal Logic<br/>Resolution and Automated Reasoning"]
-    end
+    S1["<b>1. Simple</b><br/>int, string"] --> S2["<b>2. Generics</b><br/>List&lt;T&gt;"]
+    S2 --> S3["<b>3. Bounded</b><br/>T: Comparable,<br/>traits"]
+    S3 --> S4["<b>4. ADTs</b><br/>sum and product,<br/>match"]
+    S4 --> S5["<b>5. Higher-kinded types,<br/>GADTs</b><br/>Functor f"]
+    S5 --> S6["<b>6. Dependent</b><br/>Vect n a"]
+    S6 --> S7["<b>7. Effects,<br/>linear types</b><br/>Koka, ownership"]
 
-    subgraph Early ["Early High-Level Languages"]
-        Fortran["Fortran<br/>1957"]
-        Lisp["Lisp<br/>1958"]
-        Algol["ALGOL 60<br/>1960"]
-        Simula["Simula 67<br/>1967"]
-    end
 
-    subgraph Expansion ["Expanding Models"]
-        C["C<br/>1972"]
-        Smalltalk["Smalltalk<br/>1972 onward"]
-        Prolog["Prolog<br/>1972"]
-        Actors["Actor Model<br/>1973"]
-        Scheme["Scheme<br/>1975"]
-        ML["ML<br/>Early 1970s"]
-        CSP["CSP<br/>1978"]
-        Forth["Forth<br/>Late 1960s–early 1970s"]
-    end
-
-    subgraph Later ["Later Languages and Systems"]
-        CPP["C++<br/>1983"]
-        Erlang["Erlang<br/>1986"]
-        Haskell["Haskell<br/>1990"]
-        Java["Java<br/>1995"]
-        PostScript["PostScript<br/>1984"]
-        OCaml["OCaml<br/>1996"]
-        Clojure["Clojure<br/>2007"]
-        Go["Go<br/>2009"]
-        Rust["Rust<br/>Public announcement 2010"]
-        Joy["Joy<br/>Developed before its 2001 publications"]
-        Factor["Factor<br/>2003"]
-    end
-
-    Lambda -.-> Lisp
-    Lambda -.-> ML
-    Logic --> Prolog
-
-    Algol --> Simula
-    Algol --> C
-    Simula --> Smalltalk
-    Simula --> CPP
-    C --> CPP
-
-    Lisp --> Scheme
-    Lisp --> Clojure
-    Lisp --> Smalltalk
-    Smalltalk --> Actors
-
-    Prolog --> Erlang
-    Actors -.-> Erlang
-
-    ML --> Haskell
-    ML --> OCaml
-    ML --> Rust
-
-    CPP --> Java
-    C --> Go
-    CSP --> Go
-
-    Forth --> PostScript
-    Forth --> Joy
-    Joy --> Factor
-
-    style Lambda fill:#e1f5fe
-    style Lisp fill:#e1f5fe
-    style Scheme fill:#e1f5fe
-    style ML fill:#e1f5fe
-    style Haskell fill:#e1f5fe
-    style OCaml fill:#e1f5fe
-    style Clojure fill:#e1f5fe
-
-    style Simula fill:#fff3e0
-    style Smalltalk fill:#fff3e0
-    style CPP fill:#fff3e0
-    style Java fill:#fff3e0
-
-    style Fortran fill:#f3e5f5
-    style Algol fill:#f3e5f5
-    style C fill:#f3e5f5
-
-    style Actors fill:#e8f5e9
-    style CSP fill:#e8f5e9
-    style Erlang fill:#e8f5e9
-    style Go fill:#e8f5e9
-
-    style Forth fill:#fce4ec
-    style Joy fill:#fce4ec
-    style Factor fill:#fce4ec
-    style PostScript fill:#fce4ec
+    classDef s fill:#880e4f,color:#fff,stroke:#f8bbd0
+    class S1,S2,S3,S4,S5,S6,S7 s
 ```
 
-The Turing machine is shown as a general foundation of computability,
-not as a direct design ancestor of each imperative language.
 
-Language-family pages and work entries should provide the more detailed
-sources behind individual historical relationships.
+The scale is approximate: effects and linear types are not necessarily "higher" than dependent types; they are a separate direction.
 
-### Timeline
 
-Dates below distinguish language development, publication, public
-announcement, and stable release where that distinction matters.
+```rust
+// ADT: an invalid state is unrepresentable
+enum Payment {
+    Cash,
+    Card { number: String },
+    Invoice { id: u64 },
+}
+// match must cover all variants
+```
 
-| Year / period | Event | Significance |
-|---------------|-------|--------------|
-| 1930s; landmark work in 1936 | Church — lambda calculus and computability | Major theoretical foundation for functional computation |
-| 1936 | Turing — Turing machine | Foundational model of effective computation |
-| 1957 | Backus and IBM team — Fortran | One of the first widely adopted high-level programming languages |
-| 1958 | McCarthy — Lisp development begins | Foundational language for symbolic and functional programming |
-| 1960 | ALGOL 60 | Influential block structure, scope, and procedural notation |
-| 1965 | Robinson — resolution principle | Important foundation for automated reasoning and logic programming |
-| 1967 | Dahl and Nygaard — Simula 67 | Classes, objects, inheritance, and simulation-oriented modeling |
-| 1968 | Dijkstra — “Go To Statement Considered Harmful” | Influential argument for disciplined control flow |
-| Late 1960s–early 1970s | Moore — Forth | Early and influential concatenative, stack-oriented language |
-| Early 1970s | Milner and colleagues — ML | Functional programming in the LCF theorem-proving environment |
-| 1972 | Colmerauer and colleagues — Prolog | Early practical logic programming |
-| 1972 | Smalltalk-72 | Early Smalltalk realization of message-oriented objects |
-| 1972 | Ritchie — C | Influential systems-oriented procedural language |
-| 1973 | Hewitt, Bishop, and Steiger — actor model | Message-based model of concurrent computation |
-| 1975 | Sussman and Steele — Scheme | Lexically scoped Lisp with a small semantic core |
-| 1978 | Hoare — CSP | Influential model of communicating processes |
-| 1978 | Milner — “A Theory of Type Polymorphism in Programming” | Foundational account of polymorphic type inference |
-| 1978 | Backus — “Can Programming Be Liberated from the von Neumann Style?” | Argument for function-level alternatives to conventional programming |
-| 1983 | Stroustrup's language takes the name C++ | Development of C-compatible abstraction and object-oriented facilities |
-| 1984 | Adobe — PostScript | Programmable page description using a stack-oriented language |
-| 1986 | Armstrong, Virding, and Williams — Erlang development | Concurrent programming for reliable telecommunications systems |
-| 1989 | Hughes — “Why Functional Programming Matters” | Explains modularity benefits of higher-order functions and lazy evaluation |
-| 1990 | Haskell 1.0 | Standardized pure functional language with non-strict semantics |
-| 1995 | Java public release | Mainstream class-based OOP with a portable VM platform |
-| 1996 | OCaml | Development of the ML family with objects and a practical compiler toolchain |
-| 2001 | von Thun — Joy publications | Published exposition of concatenative programming and combinators; not the language's sole origin date |
-| 2003 | Pestov — Factor | Development of a practical concatenative language |
-| 2006 | Siek and Taha — gradual typing | Formal study of integrating static and dynamic typing |
-| 2007 | Hickey — Clojure | Functional programming and persistent data on the JVM |
-| 2009 | Griesemer, Pike, and Thompson — Go public release | Practical goroutines and CSP-inspired channels |
-| 2010 | Rust publicly announced | Emerging systems language combining safety and low-level control |
-| 2012 | Microsoft — TypeScript | Static checking and structural types layered over JavaScript |
-| 2015 | Rust 1.0 | First stable release |
-| 2024 onward | Elixir compiler type-analysis rollout | Incremental development of static analysis and gradual set-theoretic typing |
 
-Historical labels such as "first functional language" or "invention of OOP"
-compress a complex development into a memorable milestone. Use them
-carefully: earlier experiments, collaborators, and later refinements
-usually matter.
+```java
+// The same in Java 21: sealed + record + pattern matching
+sealed interface Payment permits Cash, Card, Invoice {}
+record Cash() implements Payment {}
+record Card(String number) implements Payment {}
+record Invoice(long id) implements Payment {}
+
+
+String describe(Payment p) {
+    return switch (p) {                       // the compiler checks exhaustiveness
+        case Cash c    -> "cash";
+        case Card c    -> "card " + c.number();
+        case Invoice i -> "invoice " + i.id();
+    };
+}
+```
+
+
+```idris
+-- Dependent types: the vector's length is part of the type
+append : Vect n a -> Vect m a -> Vect (n + m) a
+```
+
+
+**Subtleties**
+- "Make invalid states unrepresentable" is already achievable with ADTs; dependent types are not needed for it.
+- The price of expressiveness: complex errors, slow checking, a high barrier to entry.
+- TypeScript's type system is so rich that it can be used to compute, and checking may not terminate.
+
 
 ---
 
-## Further Reading
 
-### Paradigms and Program Structure
+## 6. Guarantees
 
-- Van Roy and Haridi — *Concepts, Techniques, and Models of Computer Programming* (2004)
-- Backus — [“Can Programming Be Liberated from the von Neumann Style?”](../../../works/papers/backus-1978-liberated.md) (1978)
-- Hughes — [“Why Functional Programming Matters”](../../../works/papers/hughes-1989-why-fp.md) (1989)
-- Hickey — [“Simple Made Easy”](../../../works/talks/hickey-2011-simple-made-easy.md) (2011)
-- [Alan Kay on object-oriented programming](https://www.purl.org/stefan_ram/pub/doc_kay_oop_en) — correspondence and historical terminology
 
-### Concurrency
+> **Question:** what exactly does the compiler assert once the check has passed?
 
-- Hewitt, Bishop, and Steiger — *A Universal Modular ACTOR Formalism for Artificial Intelligence* (1973)
-- Hoare — *Communicating Sequential Processes* (1978 paper; 1985 book)
-- Pike — [“Concurrency Is Not Parallelism”](https://go.dev/blog/waza-talk)
 
-### Types and Gradual Typing
+**Types usually do not guarantee:** termination, absence of exceptions, correctness of business logic, absence of deadlocks and logical races. Safe Rust rules out data races, but not deadlocks.
 
-- Pierce — *Types and Programming Languages* (2002)
-- Siek and Taha — *Gradual Typing for Functional Languages* (2006)
-- Siek — [“What Is Gradual Typing?”](https://wphomes.soic.indiana.edu/jsiek/what-is-gradual-typing/) — explanatory introduction
-- [TypeScript: Type Compatibility](https://www.typescriptlang.org/docs/handbook/type-compatibility.html) — including its soundness trade-offs
-- [Python typing specification](https://typing.python.org/en/latest/spec/)
-- [Sorbet documentation](https://sorbet.org/docs/overview)
-- [Clojure spec guide](https://clojure.org/guides/spec)
-- [Elixir documentation](https://hexdocs.pm/elixir/) — consult the documentation for the release being discussed
 
-### Implementations and Concatenative Languages
+**Where the guarantee "leaks"**
 
-- [Rust Compiler Development Guide](https://rustc-dev-guide.rust-lang.org/)
-- [Miri](https://github.com/rust-lang/miri)
-- [CPython Developer's Guide](https://devguide.python.org/)
-- [V8 documentation](https://v8.dev/docs)
-- [concatenative.org](https://concatenative.org/)
-- [Factor](https://factorcode.org/)
-- [Forth standard](https://forth-standard.org/)
 
-## Related Topics
+| Place | Example |
+|---|---|
+| Unsafe subsets | `unsafe` in Rust, `unsafeCoerce` in Haskell, casts in C |
+| Erasure and casts | `List<String>` in Java is not checked after compilation |
+| System boundaries | FFI, reflection, deserialization, user input |
+| Intentional incompleteness | TypeScript |
 
-- [Functional Programming](../functional/index.md) — functions, values, composition, and effects
-- [OOP & Design](../../design/index.md) — object models and design principles
-- [Concurrency](../concurrency/index.md) — coordination and concurrent execution
-- [Type Systems](../types/index.md) — typing, inference, and guarantees
-- [Languages](../../../languages/index.md) — concrete embodiments of programming ideas
+
+```java
+List raw = new ArrayList<String>();
+raw.add(42);                  // only a warning
+List<String> s = raw;
+String x = s.get(0);          // ClassCastException, already somewhere else
+```
+
+
+```typescript
+const user = JSON.parse(text) as User;   // no check, it's merely an assertion
+```
+
+
+**Three different questions about correctness**
+
+
+| Question | Meaning | What violates it |
+|---|---|---|
+| **Soundness** | An accepted program will not perform a forbidden operation from the declared class | "Holes" in the type system: `unsafe`, casts, erasure |
+| **Precision** (no false alarms) | Only truly erroneous programs are rejected | False positives, excessive conservatism |
+| **Coverage** | Which classes of errors are in the model at all: types, `null`, memory, data races, units of measure | Everything outside the model: logic, termination, deadlocks |
+
+
+- In type theory, *soundness* is precisely safety ("a well-typed program does not get stuck"), while *completeness* means all safe programs are accepted. In static analysis tools, people often say "sound" meaning "does not miss errors", and "precise" meaning "few false alarms".
+- Rice's theorem: for non-trivial semantic properties, it is impossible to have an analyzer that always terminates, misses nothing, and raises no false alarms. So a system either rejects some correct programs, or misses some errors, or limits its coverage.
+- The absence of warnings does not prove correctness.
+
+
+---
+
+
+## 7. Gradual integration
+
+
+> **Question:** how do typed code and values of unknown type coexist?
+
+
+```mermaid
+flowchart TB
+    Q{{"How to deal with<br/>an unknown type?"}}
+    Q --> G["<b>Gradual</b><br/>Siek, Taha, 2006"]
+    Q --> O["<b>Optional</b><br/>pluggable types"]
+
+
+    G --> G1["There is a type ? / dynamic"]
+    G --> G2["Run-time checks are inserted<br/>at the boundary"]
+    G --> G3["An error can be attributed<br/>to a side of the boundary (blame)"]
+    G --> G4["<i>Typed Racket</i>"]
+
+
+    O --> O1["An external analyzer<br/>checks the annotations"]
+    O --> O2["They do not affect<br/>execution"]
+    O --> O3["Types are erased<br/>or ignored"]
+    O --> O4["<i>mypy, Checker Framework</i>"]
+
+
+    classDef q fill:#000,color:#fff,stroke:#fff
+    classDef g fill:#7c2d00,color:#fff,stroke:#ffe0b2
+    classDef gl fill:#fff3e0,color:#000,stroke:#a33a00
+    classDef o fill:#01579b,color:#fff,stroke:#bbdefb
+    classDef ol fill:#e3f2fd,color:#000,stroke:#0277bd
+    class Q q
+    class G g
+    class G1,G2,G3,G4 gl
+    class O o
+    class O1,O2,O3,O4 ol
+```
+
+
+```python
+def double(x: int) -> int:
+    return x * 2
+
+
+double("ab")   # mypy: error; the interpreter: returns "abab"
+```
+
+
+| Ecosystem | "Unknown" type | At run time |
+|---|---|---|
+| Python + mypy/Pyright | `Any` | Annotations are not checked |
+| TypeScript | `any`, the safer `unknown` | Types are erased |
+| Ruby + Sorbet | `T.untyped` | `sig`s are checked by `sorbet-runtime` at call time (hybrid) |
+| Typed Racket | `Any` | Contracts at boundaries |
+
+
+**Subtleties**
+- The "gradual/optional" dichotomy is not absolute. TypeScript with `any` is close in spirit to a gradual system (a consistency relation with the unknown type), but it has no run-time checks and is intentionally unsound. Sorbet is a hybrid of static analysis and run-time signature checks.
+- The main value lies in gradual migration (JS → TypeScript, Python module by module).
+- The main risk is at the boundaries: the error shows up far from the place where the value entered typed code.
+- Sound gradual systems pay for the checks in performance (see "Is Sound Gradual Typing Dead?"), which is why mainstream languages more often choose the optional model.
+
+
+---
+
+
+# Appendix A. Does Java have gradual and optional typing?
+
+
+**In short:**
+- **Gradual** typing in the strict sense (Siek–Taha) is **not** present in Java: there is no `?`/`dynamic` type, no automatic checks at boundaries, and no blame.
+- **Optional** typing exists, but not in the language itself; it comes as **pluggable type systems** on top of Java. Their foundation is type annotations from JSR 308 (Java 8).
+- There are also dynamic "loopholes" within the static system: `Object` with a cast, reflection, and others. They resemble gradual typing but are not it.
+
+
+```mermaid
+flowchart LR
+    J(["<b>Java</b>"])
+    J --> G["<b>Gradual</b><br/>Siek–Taha"]
+    J --> O["<b>Optional</b><br/>pluggable types"]
+    J --> D["<b>Dynamic<br/>loopholes</b>"]
+
+
+    G --> G1["❌ Not in the language<br/>no ? type, no blame"]
+    O --> O1["✅ Through external checkers<br/>JSR 308: Checker Framework,<br/>NullAway, JSpecify"]
+    D --> D1["⚠️ Imitation<br/>Object + cast, raw types,<br/>reflection, Proxy"]
+
+
+    classDef root fill:#000,color:#fff,stroke:#fff
+    classDef no fill:#b71c1c,color:#fff,stroke:#ffcdd2
+    classDef yes fill:#1b5e20,color:#fff,stroke:#c8e6c9
+    classDef mid fill:#e65100,color:#fff,stroke:#ffe0b2
+    classDef cat fill:#263238,color:#fff,stroke:#cfd8dc
+    class J root
+    class G,O,D cat
+    class G1 no
+    class O1 yes
+    class D1 mid
+```
+
+
+## Optional typing: Checker Framework
+
+
+The `@Nullable` annotation is just metadata. The `javac` compiler does not check it; the check is done by an external processor.
+
+
+```java
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+
+class Users {
+    @Nullable String find(String key) { /* may return null */ return null; }
+
+
+    int nameLength() {
+        String name = find("alice");
+        return name.length();   // Checker: dereference of possibly-null reference
+    }
+}
+```
+
+
+```bash
+# Normal compilation passes without errors, the annotations are ignored
+javac Users.java
+
+
+# With the checker, the same program does not compile
+# (simplified: in practice -processorpath and checker-qual on the classpath are needed)
+javac -processor org.checkerframework.checker.nullness.NullnessChecker Users.java
+```
+
+
+This is optionality in its pure form: types are checked **only if the tool is plugged in**, and they do not affect execution.
+
+
+| Tool | What it checks |
+|---|---|
+| **Checker Framework** | Null, immutability, keys, units of measure, locks, etc. |
+| **NullAway** (an Error Prone plugin) | Fast null checking |
+| **JSpecify** | A standard of `@Nullable` / `@NonNull` annotations for different tools |
+
+
+## Dynamic loopholes: similar to gradual typing, but not it
+
+
+**1. `Object` + explicit cast.** The closest imitation of an "unknown type":
+
+
+```java
+Object x = readFromSomewhere();   // "unknown"
+String s = (String) x;            // boundary: run-time check (checkcast)
+```
+
+
+Differences from genuine gradual typing:
+- the cast has to be written by hand; `Object` is not implicitly turned into `String`;
+- there is no blame mechanism: a `ClassCastException` does not say which side of the boundary is at fault;
+- the check does not work for generic types because of erasure: `(List<String>) x` will check only `List`.
+
+
+**2. Raw types and unchecked casts.** This is a pre-Java 5 legacy that punches a hole in the type system (see the `raw.add(42)` example in Part II, §6). The check is deferred to an unpredictable place, and this is not a controlled boundary.
+
+
+**3. Reflection, `MethodHandle`, `Proxy`.** Calls by a string name, errors only at run time:
+
+
+```java
+Object result = obj.getClass()
+                   .getMethod("foo", String.class)
+                   .invoke(obj, "arg");   // no such method → exception at run time
+```
+
+
+## What is not relevant here (common confusions)
+
+
+| Construct | Why it doesn't fit |
+|---|---|
+| `var` | This is type inference; the type remains static |
+| `Optional<T>` | A container for "a value or nothing", unrelated to optional typing |
+| Generics | Parametric polymorphism; because of erasure it weakens guarantees, but it does not introduce an "unknown" type |
+| Wildcard `List<?>` | This is "some unknown but fixed type" (existential), not the dynamic `?` of gradual systems |
+
+
+## If you need gradual typing
+
+
+It is provided not by Java but by other languages:
+
+
+```groovy
+// Groovy: dynamic by default, static on demand
+def x = "abc"
+x.foo()                 // error only at run time
+
+
+@groovy.transform.TypeChecked      // turn on static checking for this method
+int len(String s) { s.length() }
+```
+
+
+- Groovy has `def` (dynamic) and `@TypeChecked`/`@CompileStatic` (static), so you can transition gradually. This is closer to the gradual model, although without formal blame guarantees.
+- On .NET, the analogue in a mainstream language is `dynamic` in C#: a static system with a region of dynamic checking.
+
+
+## On the limits of Java's type system
+
+
+- It has been shown that a combination of `null`, wildcards, and generics makes it possible to get a `ClassCastException` without any explicit casts (Amin, Tate, 2016). Formally, the type system of Java (and Scala) is unsound; in practice this is exotic.
+- Null-restricted types are being discussed within Project Valhalla; they have not yet made it into the language.
+
+
+## Summary for Java
+
+
+| Question | Answer |
+|---|---|
+| Gradual typing (Siek–Taha) | ❌ No |
+| Optional typing | ⚠️ Yes, but through external checkers (JSR 308), not in the language |
+| Dynamic loopholes | ✔️ `Object` + cast, reflection, `Proxy` |
+| Gradual migration in the style of TS/Python | ⚠️ Possible for null-safety: plug in NullAway and annotate packages one at a time |
+
+
+In the ecosystem table of section E, the Java row reads: *"Static nominal checking; optional pluggable checkers via JSR 308; no gradual typing"*.
